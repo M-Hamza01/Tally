@@ -18,6 +18,42 @@ Each person commits and pushes their own work using their own GitHub account. Ev
 - **Use a small frontend contract.** Hamza publishes sample request and response payloads in the integration PR or linked issue. Include source dates and amounts, the candidate's estimated renewal, row errors, the cancellation outcome and effective date, and the follow-up status with its checked-through date or matched debit. Sarim can start on rendered states with sample props while the backend is being wired.
 - **Use one path for the stage demo.** Ali rehearses the fixtures against the integrated branch. Sarim checks the UI for the same cases. Hamza resolves disagreements between the on-screen result and the expected backend outcome.
 
+### Preview and follow-up contract
+
+Use these proposed component props and test expectations for the first implementation. Hamza owns the service and endpoint wiring. The fixture and UI branches can start from these shapes.
+
+```ts
+type ChargeEvidence = {
+  date: string
+  merchant: string
+  amountMinor: number
+  currency: string
+}
+
+type StatementPreview = {
+  errors: { row: number; message: string }[]
+  candidates: {
+    id: string
+    merchant: string
+    charges: ChargeEvidence[]
+    estimatedRenewal: string
+    needsReview: boolean
+  }[]
+}
+
+type FollowUpResult = {
+  status: "possible_charge" | "no_match" | "pending"
+  effectiveDate: string | null
+  checkedThrough: string | null
+  matchingCharges: ChargeEvidence[]
+  summary: string
+}
+```
+
+Dates are ISO calendar dates (`YYYY-MM-DD`). Amounts use integer minor units, so `1299` with `USD` displays as `$12.99`. CSV row numbers include the header as row 1. An empty `candidates` list is valid. Preview has no write side effects, and the user confirms any import or candidate corrections in a separate action.
+
+For a sample expected renewal of December 10 with a five-day tolerance, use December 5–15 as the complete comparison window. With a November 30 cancellation effective date, a matching debit on December 10 yields `possible_charge`. Coverage from December 1–20 with no match yields `no_match` and a checked-through date of December 20. Coverage that ends December 12 with no match yields `pending`. A matching debit found after the effective date can be shown even if the statement ends before the window closes.
+
 ## GitHub and commits
 
 1. The repository is [M-Hamza01/Tally](https://github.com/M-Hamza01/Tally). Hamza manages access for Sarim and Ali Hassan. Everyone should make a fresh clone of Tally before starting their branch. Anyone with unpushed edits from an older clone can copy their changed files into a fresh branch and commit them there.
