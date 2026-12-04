@@ -84,7 +84,7 @@ class AgentCompletedEvent(BaseModel):
     status: str  # "success" | "pending" | "already_cancelled" | "rejected" | "failed"
     subscriptionId: str
     provider: str
-    providerRequestId: str
+    providerRequestId: Optional[str] = None
     providerStatus: str
     effectiveDate: Optional[str] = None
     message: str

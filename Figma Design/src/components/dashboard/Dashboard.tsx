@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react"
 import { Plus } from "lucide-react"
 import {
   analyzeSubscriptionApi,
   getSubscriptionsApi,
   type AiAnalysisResult,
 } from "../../services/api"
-import type { DashboardSection, Page, Subscription, User } from "../../types"
+import type { AgentCompletedEvent, DashboardSection, Page, Subscription, User } from "../../types"
 import { monthly } from "../../utils/formatters"
-import { AgentExecutionModal } from "../agent/AgentExecutionModal"
+import AgentExecutionModal from "../agent/AgentExecutionModal"
 import { Toast } from "../common/Toast"
 import { Button } from "../ui/Button"
 import { toast } from "../ui"
@@ -26,7 +26,7 @@ export interface DashboardProps {
   name: string
   user?: User | null
   subscriptions: Subscription[]
-  setSubscriptions: (subs: Subscription[]) => void
+  setSubscriptions: Dispatch<SetStateAction<Subscription[]>>
   onResetSeedData: () => void
   logout: () => void
   onNavigate?: (p: Page) => void
@@ -71,7 +71,8 @@ export function Dashboard({
   // Computed metrics
   const active = subscriptions.filter((s) => s.status === "Active")
   const cancelled = subscriptions.filter((s) => s.status === "Cancelled")
-  const spend = active.reduce((sum, s) => sum + monthly(s), 0)
+  const spend = subscriptions.filter((sub) => sub.status !== "Cancelled")
+    .reduce((sum, s) => sum + monthly(s), 0)
   const savings = cancelled.reduce((sum, s) => sum + monthly(s), 0)
   const sortedRenewals = [...active].sort((a, b) =>
     a.renewal.localeCompare(b.renewal),
@@ -81,7 +82,7 @@ export function Dashboard({
     (s) =>
       (section === "Cancellation history"
         ? s.status === "Cancelled"
-        : s.status === "Active") &&
+        : s.status !== "Cancelled") &&
       s.name.toLowerCase().includes(search.toLowerCase()) &&
       (category === "All categories" || s.category === category),
   )
@@ -101,20 +102,31 @@ export function Dashboard({
     )
   }
 
-  function handleCancelSuccess(sub: Subscription) {
-    setSubscriptions(
-      subscriptions.map((s) =>
-        s.id === sub.id
-          ? {
-              ...s,
-              status: "Cancelled",
-              proofScreenshotUrl: "/static/proofs/verified.png",
-            }
-          : s,
-      ),
-    )
-    setNotice(`AI Agent slayed ${sub.name}! Projected savings updated.`)
-  }
+  const handleCancellationQueued = useCallback((id: string, taskId: string) => {
+    setSubscriptions((current) => current.map((sub) => sub.id === id
+      ? { ...sub, status: "Pending Cancellation", latestCancellationTaskId: taskId }
+      : sub))
+  }, [setSubscriptions])
+
+  const handleCancellationOutcome = useCallback((
+    id: string,
+    taskId: string,
+    result: AgentCompletedEvent | null,
+  ) => {
+    setSubscriptions((current) => current.map((sub) => {
+      if (sub.id !== id || sub.latestCancellationTaskId !== taskId) return sub
+      if (sub.status === "Cancelled" && result?.providerStatus !== "cancelled") return sub
+      const status = !result ? "Active" : result.providerStatus === "cancelled"
+        ? "Cancelled" : "Pending Cancellation"
+      return {
+        ...sub,
+        status,
+        providerRequestId: result?.providerRequestId,
+        cancellationEffectiveDate: result?.effectiveDate,
+        projectedAnnualSavings: status === "Cancelled" ? result?.projectedAnnualSavings : null,
+      }
+    }))
+  }, [setSubscriptions])
 
   function handleRestoreSubscription(sub: Subscription) {
     setSubscriptions(
@@ -165,7 +177,7 @@ export function Dashboard({
         activeCount={active.length}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenHelp={() =>
-          setNotice("Choose an active subscription and click Auto-Cancel to deploy the AI agent.")
+          setNotice("Choose a supported demo subscription and click Auto-Cancel to review the request.")
         }
         logout={logout}
         onNavigate={onNavigate}
@@ -190,15 +202,15 @@ export function Dashboard({
                 {section === "Overview"
                   ? `Welcome back, ${name.split(" ")[0]}.`
                   : section === "Subscriptions"
-                    ? "Active Subscriptions."
-                    : "Slayed Subscriptions."}
+                    ? "Tracked subscriptions"
+                    : "Cancellation history"}
               </h1>
               <p>
                 {section === "Overview"
-                  ? "Here is your real-time recurring spend and active AI defense status."
+                  ? "Review recurring spend and upcoming renewals."
                   : section === "Subscriptions"
-                    ? "Deploy the Tally browser agent to bypass dark patterns and cancel services."
-                    : "A verifiable record of subscriptions cancelled by the AI agent."}
+                    ? "Manage your subscriptions and view cancellation status."
+                    : "Review completed cancellations and their source."}
               </p>
             </div>
             <Button
@@ -269,7 +281,6 @@ export function Dashboard({
               }}
               onOpenCancel={(sub) => setSelectedForCancel(sub)}
               onRestore={handleRestoreSubscription}
-              onViewProof={(sub) => setSelectedForCancel(sub)}
               onAnalyze={handleAnalyze}
               analyzingSubId={analyzingSubId}
               onNavigate={onNavigate}
@@ -295,15 +306,17 @@ export function Dashboard({
       />
 
       {/* Autonomous Agent Cancellation Dialog */}
-      <AgentExecutionModal
+      {selectedForCancel && <AgentExecutionModal
+        key={selectedForCancel.id}
         selected={selectedForCancel}
         onClose={() => setSelectedForCancel(null)}
-        onSuccess={handleCancelSuccess}
+        onQueued={handleCancellationQueued}
+        onOutcome={handleCancellationOutcome}
         onGoToHistory={() => {
           setSelectedForCancel(null)
           setSection("Cancellation history")
         }}
-      />
+      />}
 
       {/* Renewals Timeline Dialog */}
       <RenewalsDialog

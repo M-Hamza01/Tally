@@ -1,6 +1,6 @@
 import {
   ArrowUpRight,
-  Camera,
+  FileText,
   ListFilter,
   RotateCcw,
   Search,
@@ -25,7 +25,6 @@ export interface SubscriptionsTableProps {
   onEdit: (sub: Subscription) => void
   onOpenCancel: (sub: Subscription) => void
   onRestore: (sub: Subscription) => void
-  onViewProof?: (sub: Subscription) => void
   onAnalyze?: (sub: Subscription) => void
   analyzingSubId?: string | null
   onNavigate?: (p: Page) => void
@@ -42,7 +41,6 @@ export function SubscriptionsTable({
   onEdit,
   onOpenCancel,
   onRestore,
-  onViewProof,
   onAnalyze,
   analyzingSubId,
   onNavigate,
@@ -54,13 +52,13 @@ export function SubscriptionsTable({
       <div className="panel-heading">
         <div>
           <h2>
-            {isHistory ? "Slayed Subscriptions" : "Active Recurring Subscriptions"}
+            {isHistory ? "Cancelled subscriptions" : "Tracked subscriptions"}
             <span>{visible.length}</span>
           </h2>
           <p>
             {isHistory
-              ? "Photographic proof and annualized cash reclaimed."
-              : "Review services and trigger autonomous AI cancellation."}
+              ? "Review cancellation details and projected savings."
+              : "Review your subscriptions and try cancellation with a demo provider."}
           </p>
         </div>
         <div className="table-controls">
@@ -136,7 +134,7 @@ export function SubscriptionsTable({
                     }`}
                   >
                     <span />
-                    {s.status === "Cancelled" ? "Slayed" : "Active"}
+                    {s.status}
                   </span>
                 </td>
                 <td>
@@ -241,22 +239,23 @@ export function SubscriptionsTable({
                       </>
                     ) : (
                       <div style={{ display: "flex", gap: "6px" }}>
-                        {s.proofScreenshotUrl && onViewProof && (
+                        {s.latestCancellationTaskId && (
                           <Button
                             variant="ghost"
-                            onClick={() => onViewProof(s)}
+                            onClick={() => onOpenCancel(s)}
+                            aria-label={`View cancellation details for ${s.name}`}
                             style={{ gap: "4px" }}
                           >
-                            <Camera size={13} /> Proof
+                            <FileText size={13} /> Details
                           </Button>
                         )}
-                        <Button
+                        {s.status === "Cancelled" && <Button
                           variant="ghost"
                           onClick={() => onRestore(s)}
                           style={{ gap: "4px" }}
                         >
                           <RotateCcw size={14} /> Restore
-                        </Button>
+                        </Button>}
                       </div>
                     )}
                   </div>

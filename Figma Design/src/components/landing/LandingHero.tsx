@@ -19,8 +19,8 @@ export function LandingHero({ navigate }: LandingHeroProps) {
           <span>Slayed on command.</span>
         </h1>
         <p>
-          Connect your accounts to detect recurring charges, identify forgotten subscriptions,
-          <br className="desktop-break" /> and let an AI browser agent cancel them for you in seconds.
+          Track subscriptions and upcoming renewals.
+          <br className="desktop-break" /> Try a cancellation with a simulated provider account.
         </p>
         <div className="hero-actions">
           <Button onClick={() => navigate("signup")}>
@@ -34,7 +34,7 @@ export function LandingHero({ navigate }: LandingHeroProps) {
           </Button>
         </div>
         <div className="hero-assurance">
-          <ShieldCheck size={15} /> Zero passwords stored. Live proof screenshots provided.
+          <ShieldCheck size={15} /> Sample accounts are ready to explore.
         </div>
       </div>
       <div className="hero-visual">
@@ -53,10 +53,10 @@ export function LandingHero({ navigate }: LandingHeroProps) {
           </span>
           <div>
             <strong>Consider it slayed.</strong>
-            <span>Adobe CC subscription cancelled by AI</span>
+            <span>Example demo cancellation</span>
           </div>
           <span className="float-saving">
-            +$59.99<span>/month back</span>
+            $59.99<span>/mo projected savings</span>
           </span>
         </div>
       </div>

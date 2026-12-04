@@ -85,6 +85,18 @@ class CancellationOrchestrator:
     def get_task(self, task_id: str) -> Optional[CancellationTask]:
         return self.repo.get_task(task_id)
 
+    def start_task(self, task_id: str) -> asyncio.Task | None:
+        worker = self._running_tasks.get(task_id)
+        if worker is not None:
+            return worker
+        task = self.repo.get_task(task_id)
+        if task is None or task.status not in ("queued", "in_progress"):
+            return None
+        worker = asyncio.create_task(self._drive_task(task_id))
+        self._running_tasks[task_id] = worker
+        worker.add_done_callback(lambda _: self._running_tasks.pop(task_id, None))
+        return worker
+
     async def stream_cancellation_task(self, task_id: str) -> AsyncGenerator[str, None]:
         task = self.repo.get_task(task_id)
         if not task:
@@ -97,10 +109,10 @@ class CancellationOrchestrator:
             yield f"event: error\ndata: {json.dumps({'error': task.errorMessage or 'Provider request failed'})}\n\n"
             return
 
-        worker = self._running_tasks.get(task_id)
+        worker = self.start_task(task_id)
         if worker is None:
-            worker = asyncio.create_task(self._drive_task(task_id))
-            self._running_tasks[task_id] = worker
+            yield f"event: error\ndata: {json.dumps({'error': 'Task has no available worker'})}\n\n"
+            return
 
         sent_steps = 0
         while True:
@@ -125,19 +137,23 @@ class CancellationOrchestrator:
             async for _ in self._execute_cancellation_task(task_id):
                 pass
         except Exception:
-            task = self.repo.get_task(task_id)
-            if task and task.result is None:
-                task.status = "failed"
-                task.errorMessage = "Agent execution failed before provider confirmation"
-                task.updatedAt = datetime.now(timezone.utc).isoformat()
-                self.repo.save_task(task)
-        finally:
-            task = self.repo.get_task(task_id)
-            if task and task.result is None and task.status != "failed":
-                task.status = "failed"
-                task.errorMessage = "Provider request stopped without a result"
-                task.updatedAt = datetime.now(timezone.utc).isoformat()
-                self.repo.save_task(task)
+            self._fail_task(task_id, "Agent execution failed before provider confirmation")
+            return
+        self._fail_task(task_id, "Provider request stopped without a result")
+
+    def _fail_task(self, task_id: str, message: str) -> None:
+        task = self.repo.get_task(task_id)
+        if not task or task.result is not None or task.status == "failed":
+            return
+        task.status = "failed"
+        task.errorMessage = message
+        task.updatedAt = datetime.now(timezone.utc).isoformat()
+        self.repo.save_task(task)
+
+        sub = self.repo.get_by_id(task.subscriptionId)
+        if sub and sub.latestCancellationTaskId == task_id:
+            sub.status = SubscriptionStatus.ACTIVE
+            self.repo.update(sub)
 
     async def _execute_cancellation_task(self, task_id: str) -> AsyncGenerator[str, None]:
         task = self.repo.get_task(task_id)
@@ -178,7 +194,7 @@ class CancellationOrchestrator:
         step2 = AgentStepEvent(
             step=2,
             total=4,
-            message=f"Sent cancellation request to {task.provider.title()} demo API with idempotency protection",
+            message=f"Submitting cancellation to the {task.provider.title()} demo API",
             timestamp=now_time()
         )
         task.steps.append(step2)
@@ -193,18 +209,15 @@ class CancellationOrchestrator:
                 context={"subscription": sub.model_dump()}
             )
         except ProviderUnavailable as exc:
-            task.status = "failed"
-            task.errorMessage = str(exc)
-            task.updatedAt = datetime.now(timezone.utc).isoformat()
-            self.repo.save_task(task)
-            sub.status = SubscriptionStatus.ACTIVE
-            self.repo.update(sub)
+            self._fail_task(task_id, str(exc))
             yield f"event: error\ndata: {json.dumps({'error': str(exc), 'taskId': task_id})}\n\n"
             return
 
         # Step 3: Received provider response
         await asyncio.sleep(1.0)
-        provider_status = provider_resp.get("providerStatus", "cancellation_scheduled")
+        provider_status = provider_resp.get("providerStatus")
+        if provider_status not in ("cancelled", "cancellation_scheduled", "pending"):
+            raise ValueError("The provider returned an unknown cancellation outcome")
         effective_date = provider_resp.get("effectiveDate")
         step3 = AgentStepEvent(
             step=3,
@@ -223,7 +236,7 @@ class CancellationOrchestrator:
             status="pending" if provider_status in ("pending", "cancellation_scheduled") else "success",
             subscriptionId=sub.id,
             provider=task.provider,
-            providerRequestId=provider_resp.get("providerRequestId", f"demo_req_{uuid.uuid4().hex[:6]}"),
+            providerRequestId=provider_resp.get("providerRequestId"),
             providerStatus=provider_status,
             effectiveDate=effective_date,
             message=provider_resp.get("message", f"Cancellation scheduled by {task.provider.title()} demo API"),

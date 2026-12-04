@@ -12,12 +12,14 @@ async def cancel_subscription(
     orchestrator: CancellationOrchestrator = Depends(get_orchestrator)
 ):
     try:
-        return orchestrator.queue_cancellation(
+        queued = orchestrator.queue_cancellation(
             subscription_id=req.subscriptionId,
             provider=req.provider,
             confirmation=req.confirmation,
             idempotency_key=req.idempotencyKey
         )
+        orchestrator.start_task(queued.taskId)
+        return queued
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

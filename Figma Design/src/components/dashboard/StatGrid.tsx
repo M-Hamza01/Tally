@@ -58,7 +58,7 @@ export function StatGrid({ spend, savings, active, cancelled }: StatGridProps) {
 
       <article className="stat-card savings-card">
         <div>
-          <span>Money Slayed & Reclaimed</span>
+          <span>Projected savings</span>
           <Sparkles size={18} />
         </div>
         <strong>
@@ -67,8 +67,8 @@ export function StatGrid({ spend, savings, active, cancelled }: StatGridProps) {
         </strong>
         <span className="stat-note">
           {cancelled.length
-            ? `${money(savings * 12)} in verified annualized savings`
-            : "Trigger an AI cancellation to reclaim cash"}
+            ? `${money(savings * 12)} yearly after cancellation`
+            : "Projected savings appear after a demo cancellation is confirmed"}
         </span>
         <span className="savings-decoration">↗</span>
       </article>

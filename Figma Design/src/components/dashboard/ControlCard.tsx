@@ -4,15 +4,13 @@ export function ControlCard() {
   return (
     <section className="control-card">
       <ShieldCheck size={25} />
-      <span className="eyebrow">ACTIVE DEFENSE GUARANTEE</span>
+      <span className="eyebrow">DEMO CANCELLATIONS</span>
       <h3>
-        Permission first.
-        <br />
-        Autonomous execution.
+        Know the outcome
       </h3>
       <p>
-        Tally acts solely as your authorized agent. Every dark-pattern bypass
-        and cancellation step is logged with verifiable photographic DOM proof.
+        Tally shows which demo provider responded, when cancellation takes effect,
+        and whether the request still needs attention.
       </p>
     </section>
   )

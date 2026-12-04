@@ -12,8 +12,9 @@ export type Subscription = {
   provider?: string
   providerSubscriptionId?: string | null
   latestCancellationTaskId?: string | null
+  providerRequestId?: string | null
+  cancellationEffectiveDate?: string | null
   projectedAnnualSavings?: number | null
-  proofScreenshotUrl?: string | null
 }
 
 export type AgentStepEvent = {
@@ -27,12 +28,20 @@ export type AgentCompletedEvent = {
   status: string
   subscriptionId: string
   provider: string
-  providerRequestId: string
+  providerRequestId: string | null
   providerStatus: string
   effectiveDate?: string | null
   message: string
   projectedAnnualSavings: number
   evidenceType?: string
+}
+
+export type CancellationTask = {
+  taskId: string
+  status: string
+  steps: AgentStepEvent[]
+  result: AgentCompletedEvent | null
+  errorMessage: string | null
 }
 
 export type CancelAgentResponse = {

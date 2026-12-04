@@ -1,15 +1,13 @@
+import time
 import unittest
 from starlette.testclient import TestClient
 from app.main import app
 
 class BackendApiTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.client = TestClient(app)
-
     def setUp(self):
         from app.api.deps import get_subscription_repo
         get_subscription_repo().reset()
+        self.client = self.enterContext(TestClient(app))
 
     def test_health(self):
         res = self.client.get("/health")
@@ -105,6 +103,25 @@ class BackendApiTests(unittest.TestCase):
         sub_02 = next(s for s in subs if s["id"] == "sub_02")
         self.assertIn(sub_02["status"], ["Cancelled", "Pending Cancellation"])
         self.assertGreater(sub_02["projectedAnnualSavings"], 0)
+
+    def test_agent_task_runs_without_a_stream(self):
+        queued = self.client.post("/api/agent/cancel", json={
+            "subscriptionId": "sub_04", "provider": "spotify",
+            "confirmation": True, "idempotencyKey": "spotify-without-stream",
+        })
+        self.assertEqual(queued.status_code, 202)
+        task_url = f"/api/agent/tasks/{queued.json()['taskId']}"
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline:
+            task = self.client.get(task_url).json()
+            if task["result"] is not None or task["status"] == "failed":
+                break
+            time.sleep(0.1)
+        self.assertIsNotNone(task["result"])
+        self.assertEqual(task["result"]["providerStatus"], "cancellation_scheduled")
+        subscriptions = self.client.get("/api/subscriptions").json()
+        spotify = next(sub for sub in subscriptions if sub["id"] == "sub_04")
+        self.assertEqual(spotify["status"], "Pending Cancellation")
 
 
 if __name__ == "__main__":

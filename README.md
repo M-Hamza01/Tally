@@ -54,7 +54,7 @@
 ### 1. 🗡️ Autonomous Subscription Cancellation Agent
 - Deploys an automated cancellation workflow targeting providers (Netflix, Spotify, Canva, Adobe).
 - Streams real-time step-by-step execution telemetry via Server-Sent Events (`/api/agent/stream/{taskId}`).
-- Automatically circumvents deceptive retention flows, confirms cancellation, and generates immutable audit receipts.
+- Displays the cancellation outcome and provider reference returned by a demo provider.
 - Includes task state recovery (`/api/agent/tasks/{taskId}`) for reconnecting after network drops.
 
 ### 2. 🧠 "Analyze with AI" Vampire Risk Engine

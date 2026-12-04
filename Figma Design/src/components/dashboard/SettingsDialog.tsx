@@ -23,7 +23,7 @@ export function SettingsDialog({
       <div className="settings-content">
         <div>
           <strong>AI Agent Engine</strong>
-          <span>Vision-LLM Browser-Use Engine (Local / Stagehand / Playwright)</span>
+          <span>Simulated provider API</span>
         </div>
         <div>
           <strong>Display Currency</strong>

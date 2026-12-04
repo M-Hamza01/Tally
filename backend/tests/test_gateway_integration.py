@@ -29,8 +29,9 @@ class GatewayIntegrationTests(unittest.TestCase):
         self.env.start()
         repo = SubscriptionRepository(db_path=temp_db)
         app.dependency_overrides[get_subscription_repo] = lambda: repo
-        app.dependency_overrides[get_orchestrator] = lambda: CancellationOrchestrator(repo)
-        self.client = TestClient(app)
+        orchestrator = CancellationOrchestrator(repo)
+        app.dependency_overrides[get_orchestrator] = lambda: orchestrator
+        self.client = self.enterContext(TestClient(app))
 
     def tearDown(self):
         app.dependency_overrides.clear()

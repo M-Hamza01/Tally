@@ -2,6 +2,7 @@ import type {
   AgentCompletedEvent,
   AgentStepEvent,
   CancelAgentResponse,
+  CancellationTask,
   Subscription,
   User,
 } from "../types"
@@ -280,8 +281,21 @@ export async function startCancellationAgentApi(
     }),
   })
   if (!res.ok) {
-    throw new Error(`Cancellation trigger failed: ${res.statusText}`)
+    throw await responseError(res)
   }
+  return await res.json()
+}
+
+export async function getCancellationTaskApi(
+  taskId: string,
+  signal: AbortSignal,
+): Promise<CancellationTask> {
+  const res = await fetch(`${API_BASE_URL}/api/agent/tasks/${encodeURIComponent(taskId)}`, {
+    credentials: "include",
+    headers: getAuthHeaders(),
+    signal,
+  })
+  if (!res.ok) throw await responseError(res)
   return await res.json()
 }
 
@@ -290,7 +304,7 @@ export function subscribeToAgentStream(
   callbacks: {
     onStep: (event: AgentStepEvent) => void
     onComplete: (event: AgentCompletedEvent) => void
-    onError?: (err: any) => void
+    onError: () => void
   },
 ): () => void {
   const sseUrl = `${API_BASE_URL}/api/agent/stream/${taskId}`
@@ -313,12 +327,13 @@ export function subscribeToAgentStream(
     } catch (err) {
       console.error("Failed to parse agent_completed:", err)
       eventSource.close()
+      callbacks.onError()
     }
   })
 
-  eventSource.onerror = (err) => {
-    if (callbacks.onError) callbacks.onError(err)
+  eventSource.onerror = () => {
     eventSource.close()
+    callbacks.onError()
   }
 
   return () => {

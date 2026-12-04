@@ -38,7 +38,7 @@ export function LiveTerminal({ logs }: LiveTerminalProps) {
         }}
       >
         <Terminal size={13} color="#c9a8d4" />
-        <span>Tally Headless Browser Agent Console</span>
+        <span>Demo provider activity</span>
         <span
           style={{
             marginLeft: "auto",

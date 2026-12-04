@@ -33,22 +33,21 @@ export function FeatureStatement({ navigate }: FeatureStatementProps) {
             <span>takes action.</span>
           </h2>
           <p>
-            Passive trackers leave the painful cancellation chore in your lap. Tally
-            employs autonomous Vision-LLM browser agents to log in, evade retention popups,
-            and complete the cancellation so you never have to deal with deceptive UI again.
+            Explore how cancellation works in Tally's provider sandbox. Try a retention
+            flow and see how the dashboard reports the outcome of a demo provider request.
           </p>
           <div className="benefit">
             <CheckCircle2 size={19} />
             <div>
-              <strong>Zero Retention Maze Tolerance.</strong>
-              <span>The agent navigates hidden cancel buttons and declines multi-step retention discount bribes.</span>
+              <strong>Interactive cancellation demos</strong>
+              <span>Explore retention offers and cancellation steps in simulated provider portals.</span>
             </div>
           </div>
           <div className="benefit">
             <ShieldCheck size={19} />
             <div>
-              <strong>Photographic DOM Verification.</strong>
-              <span>Captures watermarked screenshot proof and confirmation codes for your financial records.</span>
+              <strong>Provider references</strong>
+              <span>See the reported status, request reference, and effective date when available.</span>
             </div>
           </div>
           <Button variant="secondary" onClick={() => navigate("app")}>

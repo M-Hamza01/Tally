@@ -101,8 +101,8 @@ export const seedSubscriptions: Subscription[] = [
 
 export const landingFaqs: [string, string][] = [
   [
-    "How does Tally cancel subscriptions for me?",
-    "Tally deploys an autonomous Vision-LLM browser agent. Using secure pre-authenticated session tokens, the agent navigates the target website, identifies dark patterns (like hidden links and retention discount popups), and completes the cancellation—saving you time and frustration.",
+    "How does the cancellation demo work?",
+    "Choose a demo subscription to send a simulated provider request. Tally shows the reported outcome and the provider reference when available.",
   ],
   [
     "Do you store or ask for my real bank passwords?",

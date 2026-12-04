@@ -71,7 +71,7 @@ export function HowItWorks() {
           </div>
           <h3>Cancel Automatically</h3>
           <p>
-            Select any unwanted service, and our AI browser agent completes the cancellation with verified proof.
+            Choose a demo provider and see whether the cancellation is pending, scheduled, or confirmed.
           </p>
           <div className="step-visual unloop-visual">
             <span className="agent-symbol">
@@ -79,7 +79,7 @@ export function HowItWorks() {
             </span>
             <div>
               <strong>Cancelled in seconds.</strong>
-              <span>Proof screenshot captured.</span>
+              <span>Demo provider status received.</span>
             </div>
             <Check size={18} />
           </div>
