@@ -1,17 +1,52 @@
 # Tally
 
-Forgotten subscriptions keep charging after people stop using them. Tally brings upcoming renewals into one workspace and demonstrates user-approved cancellation with a simulated status and, when known, an effective date.
+**Softcom ’27 Hackathon · Jugaad 2.0**
 
-Tally is a hackathon prototype. The workspace uses sample data and simulated Netflix, Spotify, Canva, and Adobe accounts. Cancellation starts after user confirmation. Real merchant integrations and automatic cancellation before a deadline are outside this build.
+[Open the deployed app](https://tally-six-chi.vercel.app/) · [Try the public sandbox](https://tally-six-chi.vercel.app/#sandbox)
+
+## User and problem
+
+Tally is for university students on a fixed monthly budget who pay for several streaming, design, or study subscriptions. Renewal dates are spread across provider accounts, so students can miss a renewal for a service they no longer use. When they do remember, warning screens and retention offers can add steps before they can cancel.
+
+## Solution and theme fit
+
+Tally puts recurring costs and upcoming renewals in one browser workspace. Students can review a cancellation before confirming it and see the simulated outcome and effective date. The public sandbox lets them practice common cancellation flows with sample Spotify and Adobe accounts.
+
+For **Jugaad 2.0**, Tally focuses on minimal setup and infrastructure. The demo runs in a regular browser using sample data, without bank linking, provider credentials, or a paid AI service. The dashboard runs cancellation simulations and stores results in the browser after the workspace loads. The deployed site and sample-workspace sign-in require a connection.
+
+## Outcome and impact
+
+The intended outcome is that a student can spot a renewal, decide whether to keep the subscription, and tell a finished cancellation from one that is still pending. The sample Canva Pro plan costs $14.99 per month, so the demo shows $179.88 in projected annual savings after a confirmed simulation. Spotify shows a scheduled outcome and stays marked pending in the sample workspace. Those results demonstrate the status workflow. Actual provider cancellations and realized savings are outside the demo.
 
 ## Judge walkthrough
 
-1. Open Tally and choose **Open workspace**, then **Explore with sample data**. The dashboard shows sample renewals and recurring costs.
-2. Choose **Review cancellation** on **Canva Pro**. Choose **Run demo cancellation** to see a confirmed simulation and its effective date.
-3. Try **Spotify** to show a scheduled cancellation and its effective date. The workspace records the simulation as pending. New dashboard simulations are saved in the browser.
-4. For a quick preview without signing in, choose **Try the cancellation demo** on the landing page. The practice sandbox has scripted Spotify and Adobe flows and keeps its changes local.
+1. Open the live app and select **Try the cancellation demo**. This public sandbox works without signing in. In the Adobe flow, choose **Cancel plan**, then **Continue to cancellation** to see a sample retention offer.
+2. In the full dashboard, choose **Open workspace → Explore with sample data**. This starts a demo session without asking for personal credentials. Review monthly spend and upcoming renewals.
+3. Select **Review cancellation → Run demo cancellation** on **Canva Pro**. Check the effective date and the **Browser simulation** source, then open **View history**.
+4. Run the same action on **Spotify**. The dialog reports a scheduled cancellation, and the dashboard records it as pending.
 
-React and Vite power the interface. FastAPI handles subscription records and cancellation tasks, SQLite stores demo state, and Server-Sent Events are available for backend demo tasks. Cost analysis uses a local estimate by default. A model provider can be configured separately.
+## Technical documentation
+
+| Component | Implementation |
+| --- | --- |
+| Web app | React, TypeScript, and Vite. The dashboard records user-approved simulations in browser storage and shows confirmed, scheduled, and pending outcomes. |
+| Public gateway | FastAPI forwards supported same-origin requests to the private backend using a Vercel runtime service binding. |
+| Backend | FastAPI supplies demo authentication and synthetic subscriptions. The Vercel demo uses in-memory SQLite, so backend sessions and records may reset between function instances. |
+| Provider behavior | The dashboard uses deterministic browser simulations. The backend also supports fixture adapters and Server-Sent Events for local provider demo tasks. Cost analysis can run with a local estimate. |
+
+The hosted workspace uses sample data. The public gateway excludes bank statement uploads. The app does not cancel real subscriptions or schedule unattended cancellations.
+
+## Submission checklist
+
+- **Video** — 5–10 minutes covering the specific user, problem, solution, impact, and a working demo. Upload it to Google Drive and verify it opens with **Anyone with the link → Viewer**.
+- **GitHub** — complete source code and supporting materials accessible to judges.
+- **Technical documentation** — implementation, technology, and Jugaad 2.0 fit are documented above.
+- **Deployment** — the organizers require a live app judges can use without logging in. The sandbox is public. The dashboard currently starts a sample session.
+- **Word submission** — include the team name, selected track, GitHub link, live deployment link, and Google Drive video link.
+
+## Attribution
+
+Tally was adapted from the [original MIT-licensed SubSlayer AI project](https://github.com/hashamtanveer-41/SubSlayer-AI). The Tally work includes a redesigned interface, a card-free demo, browser-based cancellation outcomes, and a deployment with a public gateway and private backend. The [license](LICENSE) preserves the original copyright notice.
 
 ## Run locally
 

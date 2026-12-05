@@ -8,7 +8,7 @@ Hamza is the product lead.
 
 Tally helps people find recurring charges, work out who bills them, and check whether they were charged again after cancelling. The core user is someone who manages several subscriptions and has a CSV export of their transactions. The hackathon demo should answer the user's question with evidence on screen. *I cancelled this. Did it bill me again?*
 
-The current app already has a subscription dashboard, a statement upload API, and Spotify and Adobe cancellation sandboxes. This release connects statement evidence to a cancellation record and a follow-up check. The stage demo uses synthetic data and runs in fixture mode on one machine.
+The [submission README](../README.md) describes the current Jugaad 2.0 demo, including the target user and what judges can try. The statement preview and post-cancellation follow-up below are planned extensions. The current hosted demo uses synthetic data and simulated provider outcomes.
 
 ## Must-have requirements
 
