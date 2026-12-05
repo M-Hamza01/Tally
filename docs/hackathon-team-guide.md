@@ -87,6 +87,3 @@ python -m unittest discover -s backend/tests -v
 
 > Read `docs/PRD.md` and `docs/hackathon-team-guide.md`. On `feature/statement-review-ui`, build `StatementReview.tsx` and `FollowUpResult.tsx` under `Figma Design/src/components/statement-review/`. Follow the existing dashboard styling and use typed props with sample values. Render the empty and error states, charge evidence, possible charge after cancellation, clean statement, and pending coverage. Keep API calls and dashboard wiring in Hamza's scope. Run the frontend build and TypeScript check, and show me the exact files and verification steps for my PR.
 
-### Ali Hassan
-
-> Read `docs/PRD.md` and `docs/hackathon-team-guide.md`. On `test/statement-fixtures`, add synthetic CSVs under `backend/tests/fixtures/statements/` for the before statement, a later matching charge, a clean renewal window, incomplete coverage, and malformed input. Write the expected outcome for each in my PR description. Once Hamza shares the contract, add focused unittest cases in `backend/tests/test_statement_follow_up.py` for those scenarios and repeat imports. Keep production changes in Hamza's scope. Show me the test command, results, and a short manual checklist I can run during rehearsal.
