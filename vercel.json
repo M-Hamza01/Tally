@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "Figma Design",
+      "framework": "vite",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build -- --mode vercel-services",
+      "devCommand": "npm run dev -- --mode vercel-services",
+      "outputDirectory": "dist"
+    },
+    "api": {
+      "root": "gateway",
+      "framework": "fastapi",
+      "entrypoint": "main:app",
+      "bindings": [
+        { "type": "service", "service": "backend", "format": "url", "env": "TALLY_BACKEND_URL" }
+      ]
+    },
+    "backend": {
+      "root": "backend",
+      "framework": "fastapi",
+      "entrypoint": "vercel_app:app"
+    }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": { "service": "api" } },
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

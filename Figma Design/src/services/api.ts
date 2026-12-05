@@ -7,7 +7,9 @@ import type {
 } from "../types"
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+  import.meta.env.MODE === "vercel-services"
+    ? ""
+    : import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
 
 async function responseError(res: Response): Promise<Error> {
   const body = await res.json().catch(() => null)

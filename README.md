@@ -36,7 +36,15 @@ npm run dev
 
 Open `http://localhost:8443`. The frontend uses `http://127.0.0.1:8000` by default. The API exposes `/health` and `/docs`.
 
-## Deploy a judge demo
+## Deploy a judge demo with Vercel Services
+
+Import the GitHub repository using its root directory and select the **Services** framework. The root `vercel.json` routes the website to the Vite service and forwards the browser's API requests through a gateway. Vercel injects `TALLY_BACKEND_URL` into the gateway at runtime. Use the same-origin API in this configuration. [Vercel Services overview](https://vercel.com/docs/services)
+
+Run `vercel dev --local` from the repository root to start the services together. The backend uses fixture providers and in-memory SQLite by default on this entry point. Account sessions and backend records can reset between function instances. The browser cancellation simulation remains in browser storage. Use sample data for this deployment. [Vercel Functions runtimes](https://vercel.com/docs/functions/runtimes)
+
+Open the deployment's `/health`, then use **Open workspace** and **Explore with sample data** from the site. If you enable Google OAuth, set `FRONTEND_URL` and `GOOGLE_REDIRECT_URI` to the public Vercel origin and the exact public callback URL.
+
+## Deploy a judge demo with Vercel and Render
 
 Push the reviewed branch to GitHub and select the same branch for both services. Use sample data and a fresh database. Accounts share a single workspace, and the subscription and cancellation endpoints currently lack per-user access controls. Keep real credentials and financial data out of this deployment.
 

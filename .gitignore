@@ -38,6 +38,7 @@ wheels/
 node_modules/
 dist/
 .vite/
+.vercel/
 
 # Logs
 *.log
