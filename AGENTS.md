@@ -4,7 +4,6 @@
 
 Before making major feature or workflow changes, read:
 - [docs/PRD.md](docs/PRD.md) — product scope, behavior rules, and demo acceptance criteria
-- [docs/hackathon-team-guide.md](docs/hackathon-team-guide.md) — teammate ownership and branch workflow
 
 ---
 
