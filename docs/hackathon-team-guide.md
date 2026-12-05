@@ -77,13 +77,5 @@ $env:SUBSLAYER_DB_PATH = ':memory:'
 python -m unittest discover -s backend/tests -v
 ```
 
-## Prompts to give your AI assistant
 
-### Hamza
-
-> Read `docs/PRD.md` and `docs/hackathon-team-guide.md`. On `fix/cancellation-outcomes`, trace the cancellation request, SSE stream, task endpoint, and dashboard updates. Map backend status and evidence correctly, recover from a dropped stream, and remove fabricated proof or success from the dashboard path. Check pending, scheduled, failed, and confirmed outcomes. Then draft the preview and follow-up data contract so Sarim and Ali can work from the same sample payloads. Leave their assigned component and fixture files for their PRs. Show me the diff and checks before any commit or push.
-
-### Sarim
-
-> Read `docs/PRD.md` and `docs/hackathon-team-guide.md`. On `feature/statement-review-ui`, build `StatementReview.tsx` and `FollowUpResult.tsx` under `Figma Design/src/components/statement-review/`. Follow the existing dashboard styling and use typed props with sample values. Render the empty and error states, charge evidence, possible charge after cancellation, clean statement, and pending coverage. Keep API calls and dashboard wiring in Hamza's scope. Run the frontend build and TypeScript check, and show me the exact files and verification steps for my PR.
 
