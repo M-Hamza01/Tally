@@ -65,7 +65,6 @@ In-memory demo state resets whenever the API process restarts. Render's free ser
 ## Development
 
 - [Product requirements](docs/PRD.md) describe planned hackathon scope.
-- [Team guide](docs/hackathon-team-guide.md) covers team assignments and Git workflow.
 - [Backend guide](backend/README.md) covers the optional multi-device provider simulation.
 - From `backend/`, run `python -m unittest discover -s tests -v` with `PROVIDER_MODE=fixture` and `DB_PATH=:memory:`.
 - From `Figma Design/`, run `npx tsc --noEmit` and `npm run build`.

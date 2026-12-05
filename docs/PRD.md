@@ -42,5 +42,3 @@ For rehearsal, aim for a two-minute end-to-end walkthrough with fixture mode and
 1. Make cancellation status and evidence reliable. Agree on the CSV fixture format and the data the new UI will display.
 2. Build and connect the statement preview, candidate confirmation, and cancellation record.
 3. Add the follow-up check, rehearse the stage flow, and fix issues that block or misstate its outcome.
-
-The team assignments and GitHub workflow are in the [temporary hackathon team guide](hackathon-team-guide.md).
