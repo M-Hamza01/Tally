@@ -51,8 +51,8 @@ export function StatGrid({ spend, savings, active, cancelled }: StatGridProps) {
         </div>
         <span className="stat-note">
           {active.some((s) => (s.vampireScore || 0) > 70)
-            ? "⚠️ High vampire-score subscriptions detected"
-            : "All monitored by autonomous agent"}
+            ? "Includes high-risk renewals"
+            : "Across your tracked subscriptions"}
         </span>
       </article>
 

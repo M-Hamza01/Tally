@@ -1,65 +1,70 @@
-import { ArrowUpRight, Check, CircleCheck, Play, ShieldCheck } from "lucide-react"
+import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react"
+import { seedSubscriptions } from "../../data/seedData"
 import type { Page } from "../../types"
-import { Button } from "../ui/Button"
-import { MiniDashboard } from "./MiniDashboard"
+import { formatDate, money, monthly } from "../../utils/formatters"
+import { AdobeLogo, NetflixLogo, SpotifyLogo } from "../common/PlatformLogos"
 
-export interface LandingHeroProps {
-  navigate: (p: Page) => void
+const sampleProviders = [
+  { tone: "netflix", Logo: NetflixLogo },
+  { tone: "spotify", Logo: SpotifyLogo },
+  { tone: "adobe", Logo: AdobeLogo },
+]
+
+const sampleRenewals = sampleProviders.flatMap(({ tone, Logo }) => {
+  const subscription = seedSubscriptions.find((item) => item.tone === tone)
+  return subscription ? [{ ...subscription, Logo }] : []
+})
+const monthlyTotal = sampleRenewals.reduce((sum, subscription) => sum + monthly(subscription), 0)
+
+interface LandingHeroProps {
+  navigate: (page: Page) => void
+  signedIn: boolean
 }
 
-export function LandingHero({ navigate }: LandingHeroProps) {
+export default function LandingHero({ navigate, signedIn }: LandingHeroProps) {
   return (
-    <section className="hero">
-      <div className="hero-copy">
-        <h1>
-          Your subscriptions.
-          <br />
-          Your money.
-          <br />
-          <span>Slayed on command.</span>
-        </h1>
-        <p>
-          Track subscriptions and upcoming renewals.
-          <br className="desktop-break" /> Try a cancellation with a simulated provider account.
+    <section className="tally-landing-hero tally-landing-frame" aria-labelledby="landing-title">
+      <div className="tally-landing-intro">
+        <h1 id="landing-title">Cancel subscriptions <em>before they renew.</em></h1>
+        <p className="tally-landing-summary">Forgotten subscriptions can still charge you. Give Tally permission to cancel them for you.</p>
+        <div className="tally-landing-hero-actions">
+          <button className="tally-landing-primary" type="button" onClick={() => navigate("sandbox")}>
+            Try the cancellation demo <ArrowUpRight size={18} aria-hidden="true" />
+          </button>
+          <button className="tally-landing-text-action" type="button" onClick={() => navigate("app")}>
+            {signedIn ? "Open dashboard" : "Open workspace"} <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <section className="tally-landing-preview" aria-label="Sample Tally workspace">
+        <div className="tally-landing-preview-header">
+          <span><CalendarDays size={16} aria-hidden="true" /> Monthly overview</span>
+          <span>Sample data</span>
+        </div>
+        <p className="tally-landing-preview-total">
+          <strong>{money(monthlyTotal)}</strong> <span>per month</span>
         </p>
-        <div className="hero-actions">
-          <Button onClick={() => navigate("signup")}>
-            Slay My Subscriptions <ArrowUpRight size={18} />
-          </Button>
-          <Button variant="ghost" onClick={() => navigate("app")}>
-            <span className="play-circle">
-              <Play size={12} fill="currentColor" />
-            </span>{" "}
-            Explore Live Demo
-          </Button>
+        <div className="tally-landing-preview-breakdown" aria-hidden="true">
+          {sampleRenewals.map((subscription) => (
+            <span key={subscription.id} style={{ flexGrow: monthly(subscription) }} />
+          ))}
         </div>
-        <div className="hero-assurance">
-          <ShieldCheck size={15} /> Sample accounts are ready to explore.
+        <div className="tally-landing-preview-renewals">
+          <h2>Upcoming renewals</h2>
+          <ul>
+            {sampleRenewals.map(({ id, name, renewal, price, Logo }) => (
+              <li key={id}>
+                <Logo size={28} aria-hidden="true" />
+                <div>
+                  <strong>{name}</strong>
+                  <time dateTime={renewal}>{formatDate(renewal, { month: "short", day: "numeric" })}</time>
+                </div>
+                <strong>{money(price)}</strong>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-      <div className="hero-visual">
-        <div className="orbit orbit-one" />
-        <div className="orbit orbit-two" />
-        <div className="floating-tag top-tag">
-          <span className="tag-icon">
-            <CircleCheck size={16} />
-          </span>{" "}
-          Zero dark patterns tolerated.
-        </div>
-        <MiniDashboard />
-        <div className="cancel-float">
-          <span className="cancel-float-icon">
-            <Check size={20} />
-          </span>
-          <div>
-            <strong>Consider it slayed.</strong>
-            <span>Example demo cancellation</span>
-          </div>
-          <span className="float-saving">
-            $59.99<span>/mo projected savings</span>
-          </span>
-        </div>
-      </div>
+      </section>
     </section>
   )
 }

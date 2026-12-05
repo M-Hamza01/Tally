@@ -18,7 +18,7 @@ from app.services.repository import SubscriptionRepository
 class GatewayIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        temp_db = os.path.join(self.temp.name, "subslayer.sqlite3")
+        temp_db = os.path.join(self.temp.name, "tally.sqlite3")
         self.env = patch.dict(os.environ, {
             "DEMO_SERVICE_TOKEN": "gateway-test-token",
             "QWEN_API_KEY": "test-qwen-key", "PROVIDER_MODE": "remote", "PROVIDER_NAME": "canva",

@@ -1,38 +1,34 @@
 import { useState } from "react"
-import { Plus } from "lucide-react"
+import { Minus, Plus } from "lucide-react"
 import { landingFaqs } from "../../data/seedData"
-import { Button } from "../ui/Button"
 
-export function FAQSection() {
-  const [faq, setFaq] = useState<number | null>(null)
+export default function FAQSection() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
-    <section className="faq-section" id="questions">
+    <section className="tally-landing-faq tally-landing-frame" id="questions" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Questions?</h2>
       <div>
-        <span className="eyebrow">FREQUENTLY ASKED QUESTIONS</span>
-        <h2>
-          Clear answers.
-          <br />
-          <span>Total transparency.</span>
-        </h2>
-      </div>
-      <div className="faq-list">
-        {landingFaqs.map(([q, a], i) => (
-          <div
-            className={`faq-item ${faq === i ? "faq-open" : ""}`}
-            key={q}
-          >
-            <Button
-              variant="ghost"
-              onClick={() => setFaq(faq === i ? null : i)}
-              aria-expanded={faq === i}
-            >
-              {q}
-              <Plus size={18} />
-            </Button>
-            {faq === i && <p>{a}</p>}
-          </div>
-        ))}
+        {landingFaqs.map(([question, answer], index) => {
+          const open = openIndex === index
+          const answerId = `landing-answer-${index}`
+          return (
+            <div className="tally-landing-faq-item" key={question}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={answerId}
+                  onClick={() => setOpenIndex(open ? null : index)}
+                >
+                  {question}
+                  {open ? <Minus size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                </button>
+              </h3>
+              <p id={answerId} hidden={!open}>{answer}</p>
+            </div>
+          )
+        })}
       </div>
     </section>
   )

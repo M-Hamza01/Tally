@@ -43,7 +43,7 @@ class CanvaAdapter(BaseProviderAdapter):
             return cached
 
         req_id = f"demo_canva_req_{uuid.uuid4().hex[:6]}"
-        effective_date = (datetime.now(timezone.utc) + timedelta(days=28)).strftime("%Y-%m-%d")
+        effective_date = datetime.now(timezone.utc).date().isoformat()
         
         result = {
             "status": "cancelled",
@@ -157,7 +157,7 @@ class SpotifyAdapter(BaseProviderAdapter):
             "providerRequestId": req_id,
             "providerStatus": "cancellation_scheduled",
             "effectiveDate": effective_date,
-            "message": "Spotify Premium cancelled. Account will switch to Free tier at end of billing cycle.",
+            "message": "Spotify Premium cancellation scheduled. The account switches to Free on the effective date.",
             "evidenceType": "provider_demo_api_response",
             "auditLog": {
                 "endpoint": "https://api.spotify.demo/v1/me/subscription/cancel",
@@ -202,14 +202,13 @@ class AdobeAdapter(BaseProviderAdapter):
             return cached
 
         req_id = f"demo_adobe_req_{uuid.uuid4().hex[:6]}"
-        effective_date = (datetime.now(timezone.utc) + timedelta(days=18)).strftime("%Y-%m-%d")
         
         result = {
             "status": "pending",
             "provider": self.provider_code,
             "providerRequestId": req_id,
             "providerStatus": "pending",
-            "effectiveDate": effective_date,
+            "effectiveDate": None,
             "message": "Adobe Creative Cloud cancellation request is pending verification.",
             "evidenceType": "provider_demo_api_response",
             "auditLog": {

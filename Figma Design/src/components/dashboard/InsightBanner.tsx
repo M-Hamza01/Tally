@@ -30,7 +30,7 @@ export function InsightBanner({
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-          <strong>Vampire Subscription Alert.</strong>
+          <strong>Largest recurring cost</strong>
           {topSub?.vampireScore && (
             <span
               style={{
@@ -52,14 +52,14 @@ export function InsightBanner({
                       : "#166534",
               }}
             >
-              Vampire Risk {topSub.vampireScore}/100
+              Renewal risk {topSub.vampireScore}/100
             </span>
           )}
         </div>
         <p style={{ margin: "4px 0 0" }}>
           {topSub
-            ? `${topSub.name} ($${topSub.price}/${topSub.cycle.toLowerCase()}) is your largest recurring cost. Request an AI analysis to calculate vampire waste or deploy the autonomous cancellation agent.`
-            : "All detected vampire subscriptions have been slayed. Add a subscription whenever you need."}
+            ? `${topSub.name} ($${topSub.price}/${topSub.cycle.toLowerCase()}) is your largest recurring cost. Review the cost or try a demo cancellation.`
+            : "Add a subscription to start tracking recurring costs."}
         </p>
 
         {/* Live AI Analysis Insight Card */}
@@ -70,8 +70,8 @@ export function InsightBanner({
               padding: "10px 14px",
               borderRadius: "10px",
               background: "rgba(255, 255, 255, 0.9)",
-              border: "1px solid #ebddee",
-              boxShadow: "0 2px 8px rgba(92, 52, 103, 0.08)",
+              border: "1px solid var(--color-brand-line)",
+              boxShadow: "0 2px 8px rgba(26, 26, 24, 0.08)",
               display: "flex",
               flexDirection: "column",
               gap: "6px",
@@ -85,7 +85,7 @@ export function InsightBanner({
                   gap: "5px",
                   fontSize: "12px",
                   fontWeight: 750,
-                  color: "var(--accent, #704b73)",
+                  color: "var(--accent)",
                 }}
               >
                 <Sparkles size={13} />
@@ -98,7 +98,7 @@ export function InsightBanner({
                   gap: "4px",
                   fontSize: "11.5px",
                   fontWeight: 700,
-                  color: "#16a34a",
+                  color: "var(--accent)",
                 }}
               >
                 <TrendingDown size={13} />
@@ -110,7 +110,7 @@ export function InsightBanner({
                 margin: 0,
                 fontSize: "12.5px",
                 lineHeight: "1.45",
-                color: "var(--color-ink, #19141c)",
+                color: "var(--color-ink)",
                 fontWeight: 550,
               }}
             >

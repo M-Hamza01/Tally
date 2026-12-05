@@ -1,41 +1,28 @@
 import {
-  CircleHelp,
   CirclePause,
   CreditCard,
   FlaskConical,
   LayoutDashboard,
-  LogOut,
-  SlidersHorizontal,
 } from "lucide-react"
-import type { DashboardSection, Page, User } from "../../types"
+import type { DashboardSection, Page } from "../../types"
 import { Brand } from "../common/Brand"
 import { Button } from "../ui/Button"
 
 export interface SidebarProps {
-  name: string
-  user?: User | null
   section: DashboardSection
   setSection: (s: DashboardSection) => void
   sidebarOpen: boolean
   setSidebarOpen: (open: boolean) => void
   activeCount: number
-  onOpenSettings: () => void
-  onOpenHelp: () => void
-  logout: () => void
   onNavigate?: (p: Page) => void
 }
 
 export function Sidebar({
-  name,
-  user,
   section,
   setSection,
   sidebarOpen,
   setSidebarOpen,
   activeCount,
-  onOpenSettings,
-  onOpenHelp,
-  logout,
   onNavigate,
 }: SidebarProps) {
   const navItems: { label: DashboardSection; icon: typeof LayoutDashboard }[] = [
@@ -88,8 +75,8 @@ export function Sidebar({
             }}
             style={{
               marginTop: "4px",
-              border: "1px dashed #d8cbdc",
-              background: "rgba(112, 75, 115, 0.04)",
+              border: "1px dashed var(--color-brand-line)",
+              background: "rgba(158, 232, 111, 0.04)",
             }}
           >
             <FlaskConical size={18} className="nav-icon" style={{ color: "var(--accent)" }} />
@@ -110,40 +97,6 @@ export function Sidebar({
             </span>
           </Button>
         </nav>
-        <div className="sidebar-bottom">
-          <Button variant="ghost" title="Preferences" onClick={onOpenSettings}>
-            <SlidersHorizontal size={18} className="nav-icon" />
-            <span className="nav-label-text">Preferences</span>
-          </Button>
-          <Button variant="ghost" title="How Agent Works" onClick={onOpenHelp}>
-            <CircleHelp size={18} className="nav-icon" />
-            <span className="nav-label-text">How Agent Works</span>
-          </Button>
-          <div className="sidebar-profile">
-            {user?.avatar ? (
-              <img
-                src={user.avatar}
-                alt={name}
-                referrerPolicy="no-referrer"
-                className="profile-avatar"
-                style={{ objectFit: "cover", width: "36px", height: "36px", borderRadius: "50%" }}
-              />
-            ) : (
-              <span className="profile-avatar" title={name}>
-                {name.charAt(0).toUpperCase()}
-              </span>
-            )}
-            <div className="sidebar-profile-info">
-              <strong>{name}</strong>
-              <span style={{ fontSize: "11px", opacity: 0.85, overflow: "hidden", textOverflow: "ellipsis", maxWidth: "120px" }}>
-                {user?.email || "Demo Account"}
-              </span>
-            </div>
-            <Button variant="ghost" aria-label="Log out" title="Log out" onClick={logout} className="logout-button">
-              <LogOut size={17} />
-            </Button>
-          </div>
-        </div>
       </aside>
     </>
   )

@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.demo_common import PROVIDERS, now_iso, require_token
 
-app = FastAPI(title="SubSlayer provider demo API", description="Simulated provider; no real consumer platform access")
+app = FastAPI(title="Tally provider demo API", description="Simulated provider; no real consumer platform access")
 _lock = threading.RLock()
 
 

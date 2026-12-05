@@ -101,7 +101,7 @@ export function SubscriptionsTable({
               <th>Cost</th>
               <th>{isHistory ? "Cancellation Date" : "Next Renewal"}</th>
               <th>Status</th>
-              <th>Vampire Risk</th>
+              <th>Renewal risk</th>
               <th />
             </tr>
           </thead>
@@ -130,7 +130,7 @@ export function SubscriptionsTable({
                 <td>
                   <span
                     className={`status-pill ${
-                      s.status === "Cancelled" ? "cancelled" : ""
+                      s.status === "Cancelled" ? "cancelled" : s.status === "Pending Cancellation" ? "pending" : ""
                     }`}
                   >
                     <span />
@@ -233,13 +233,13 @@ export function SubscriptionsTable({
                           }}
                         >
                           <Sparkles size={13} />
-                          Auto-Cancel <ArrowUpRight size={14} />
+                          Review cancellation <ArrowUpRight size={14} />
                         </Button>
 
                       </>
                     ) : (
                       <div style={{ display: "flex", gap: "6px" }}>
-                        {s.latestCancellationTaskId && (
+                        {(s.latestCancellationTaskId || s.demoCancellation) && (
                           <Button
                             variant="ghost"
                             onClick={() => onOpenCancel(s)}
@@ -271,13 +271,13 @@ export function SubscriptionsTable({
           <Search size={28} />
           <h3>
             {isHistory
-              ? "No slayed subscriptions yet."
+              ? "No cancelled subscriptions yet."
               : "No subscriptions found in this view."}
           </h3>
           <p>
             {search || category !== "All categories"
               ? "Try adjusting your search query or category filter."
-              : "Click 'Auto-Cancel' on an active subscription to watch the AI in action."}
+              : "Choose an active subscription to review a demo cancellation."}
           </p>
         </div>
       )}

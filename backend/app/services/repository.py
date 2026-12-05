@@ -18,7 +18,7 @@ from app.demo_common import PROVIDERS
 
 
 def _resolve_db_path(db_path: Optional[str] = None) -> str:
-    path = db_path or os.getenv("SUBSLAYER_DB_PATH", os.getenv("DB_PATH", "subslayer.sqlite3"))
+    path = db_path or os.getenv("TALLY_DB_PATH", os.getenv("DB_PATH", "tally.sqlite3"))
     if path == ":memory:":
         return path
     p = Path(path)
@@ -70,7 +70,7 @@ def _row_to_task(row: sqlite3.Row) -> CancellationTask:
 class SubscriptionRepository:
     """
     SQLite-backed thread-safe repository for subscriptions and cancellation tasks.
-    Persists data to SQLite (subslayer.sqlite3) so user edits, statement imports,
+    Persists data to SQLite (tally.sqlite3) so user edits, statement imports,
     and agent cancellation states survive application restarts.
     """
 

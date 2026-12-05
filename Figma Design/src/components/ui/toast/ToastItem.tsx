@@ -85,29 +85,29 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
     <div
       role="status"
       aria-live="polite"
-      className={`subslayer-toast-card subslayer-toast-${toast.type} ${
+      className={`tally-toast-card tally-toast-${toast.type} ${
         isExiting ? "toast-exit" : "toast-enter"
       }`}
       onMouseEnter={pauseTimer}
       onMouseLeave={resumeTimer}
     >
-      <div className="subslayer-toast-header">
-        <div className="subslayer-toast-icon-wrap">
+      <div className="tally-toast-header">
+        <div className="tally-toast-icon-wrap">
           {getToastIcon(toast.type)}
         </div>
 
-        <div className="subslayer-toast-body">
-          <div className="subslayer-toast-title">{toast.title}</div>
+        <div className="tally-toast-body">
+          <div className="tally-toast-title">{toast.title}</div>
           {toast.description && (
-            <div className="subslayer-toast-desc">{toast.description}</div>
+            <div className="tally-toast-desc">{toast.description}</div>
           )}
 
           {(toast.action || toast.cancel) && (
-            <div className="subslayer-toast-actions">
+            <div className="tally-toast-actions">
               {toast.action && (
                 <button
                   type="button"
-                  className="subslayer-toast-btn-action"
+                  className="tally-toast-btn-action"
                   onClick={() => {
                     toast.action?.onClick()
                     triggerDismiss()
@@ -119,7 +119,7 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
               {toast.cancel && (
                 <button
                   type="button"
-                  className="subslayer-toast-btn-cancel"
+                  className="tally-toast-btn-cancel"
                   onClick={() => {
                     toast.cancel?.onClick?.()
                     triggerDismiss()
@@ -134,7 +134,7 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
 
         <button
           type="button"
-          className="subslayer-toast-close"
+          className="tally-toast-close"
           aria-label="Dismiss notification"
           onClick={triggerDismiss}
         >
@@ -143,9 +143,9 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
       </div>
 
       {toast.duration && toast.duration > 0 ? (
-        <div className="subslayer-toast-progress-track">
+        <div className="tally-toast-progress-track">
           <div
-            className="subslayer-toast-progress-bar"
+            className="tally-toast-progress-bar"
             style={{
               animationDuration: `${toast.duration}ms`,
               animationPlayState: isPaused ? "paused" : "running",

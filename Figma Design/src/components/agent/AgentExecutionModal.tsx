@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { ArrowRight, Sparkles } from "lucide-react"
 import {
   getCancellationTaskApi,
-  startCancellationAgentApi,
   subscribeToAgentStream,
 } from "../../services/api"
 import type { AgentCompletedEvent, Subscription } from "../../types"
@@ -15,7 +14,7 @@ import { LiveTerminal, type TerminalLog } from "./LiveTerminal"
 interface AgentExecutionModalProps {
   selected: Subscription
   onClose: () => void
-  onQueued: (subscriptionId: string, taskId: string) => void
+  onSimulate: (subscriptionId: string) => void
   onOutcome: (subscriptionId: string, taskId: string, result: AgentCompletedEvent | null) => void
   onGoToHistory: () => void
 }
@@ -23,15 +22,14 @@ interface AgentExecutionModalProps {
 export default function AgentExecutionModal({
   selected,
   onClose,
-  onQueued,
+  onSimulate,
   onOutcome,
   onGoToHistory,
 }: AgentExecutionModalProps) {
   const { id, name } = selected
-  const [taskId, setTaskId] = useState(
-    selected.status === "Active" ? null : selected.latestCancellationTaskId ?? null,
-  )
-  const [submitting, setSubmitting] = useState(false)
+  const taskId = selected.status === "Active" || selected.demoCancellation
+    ? null : selected.latestCancellationTaskId
+  const simulation = selected.demoCancellation === "restored" ? undefined : selected.demoCancellation
   const [logs, setLogs] = useState<TerminalLog[]>([])
   const [result, setResult] = useState<AgentCompletedEvent | null>(null)
   const [error, setError] = useState("")
@@ -89,26 +87,14 @@ export default function AgentExecutionModal({
     }
   }, [id, taskId, onOutcome, checkAttempt])
 
-  async function submitCancellation() {
-    setError("")
-    setSubmitting(true)
-    try {
-      const response = await startCancellationAgentApi(id, selected.provider ?? "generic")
-      onQueued(id, response.taskId)
-      setTaskId(response.taskId)
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not send the demo cancellation request.")
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const confirmed = result?.providerStatus === "cancelled"
+  const confirmed = simulation === "confirmed" || result?.providerStatus === "cancelled"
+  const effectiveDate = simulation ? selected.cancellationEffectiveDate : result?.effectiveDate
+  const showReceipt = Boolean(simulation || result)
   const title = confirmed
     ? "Demo cancellation confirmed"
-    : result?.providerStatus === "cancellation_scheduled"
+    : simulation === "scheduled" || result?.providerStatus === "cancellation_scheduled"
       ? "Demo cancellation scheduled"
-      : result
+      : simulation || result
         ? "Demo cancellation pending"
         : error
           ? "Demo cancellation request failed"
@@ -125,7 +111,7 @@ export default function AgentExecutionModal({
       open
       onOpenChange={(open) => { if (!open) onClose() }}
       title={title}
-      description="This workflow uses simulated provider accounts."
+      description="This demo uses sample subscriptions and simulated outcomes."
     >
       <div className="cancel-dialog">
         <div className="cancel-sub">
@@ -138,46 +124,46 @@ export default function AgentExecutionModal({
         </div>
 
         {error && <p role="alert">{error}</p>}
-        {!taskId && selected.status !== "Active" && (
+        {!taskId && !simulation && selected.status !== "Active" && (
           <p>No demo provider task is linked to this record.</p>
         )}
         {logs.length > 0 && <LiveTerminal logs={logs} />}
-        {result && (
+        {showReceipt && (
           <>
-            <p>{result.message}</p>
+            {result && <p>{result.message}</p>}
             <dl>
               <dt>Source</dt>
-              <dd>Demo provider API</dd>
-              {result.providerRequestId && (
+              <dd>{simulation ? "Browser simulation" : "Demo provider API"}</dd>
+              {result?.providerRequestId && (
                 <>
                   <dt>Provider reference</dt>
                   <dd>{result.providerRequestId}</dd>
                 </>
               )}
-              {result.effectiveDate && (
+              {effectiveDate && (
                 <>
                   <dt>Effective date</dt>
-                  <dd>{result.effectiveDate}</dd>
+                  <dd>{effectiveDate}</dd>
                 </>
               )}
             </dl>
           </>
         )}
-        {confirmed && result && (
+        {confirmed && (
           <div className="cancel-savings">
             <span>Projected annual savings</span>
-            <strong>{money(result.projectedAnnualSavings)}</strong>
+            <strong>{money((simulation ? selected.projectedAnnualSavings : result?.projectedAnnualSavings) ?? 0)}</strong>
           </div>
         )}
-        {!taskId && selected.status === "Active" && (
+        {!taskId && !simulation && selected.status === "Active" && (
           <>
-            {!error && <p>This sends a request for {name} to the demo provider API.</p>}
+            <p>Preview a cancellation for {name} in this browser.</p>
             <div className="cancel-savings">
               <span>Projected annual savings</span>
               <strong>{money(annualSavings(selected))}</strong>
             </div>
-            <Button className="full-width" onClick={submitCancellation} loading={submitting}>
-              <Sparkles size={16} /> Send demo cancellation request
+            <Button className="full-width" onClick={() => onSimulate(id)}>
+              <Sparkles size={16} /> Run demo cancellation
             </Button>
           </>
         )}

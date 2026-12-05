@@ -6,14 +6,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 # Load environment variables from .env
 env_path = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(dotenv_path=env_path, override=True)
+load_dotenv(dotenv_path=env_path)
 
 from app.api.routes import subscriptions, agent, statement, demo, auth
 from app import demo_hub
 
 app = FastAPI(
-    title="SubSlayer AI API Gateway",
-    description="Backend API Gateway and Provider Demo Orchestrator for SubSlayer AI",
+    title="Tally API Gateway",
+    description="Subscription tracking and simulated cancellation workflows",
     version="1.0.0"
 )
 
@@ -25,7 +25,6 @@ default_origins = [
     "http://127.0.0.1:8443",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "https://subslayer-ai.vercel.app",
 ]
 env_origins = [
     origin.strip()
@@ -37,7 +36,6 @@ cors_allowed_origins = list(dict.fromkeys(default_origins + env_origins))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_allowed_origins,
-    allow_origin_regex=r"^https:\/\/([a-zA-Z0-9_-]+\.)?vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -55,7 +53,7 @@ app.mount("/demo", demo_hub.app)
 async def health_check():
     return {
         "status": "healthy",
-        "service": "SubSlayer AI API",
+        "service": "Tally API",
         "version": "1.0.0"
     }
 

@@ -15,11 +15,10 @@ from app.domain.auth_models import (
     ChangePasswordRequest,
 )
 from app.services.auth_service import AuthService
-from app.api.deps import get_auth_service, get_current_user_optional, get_current_user
+from app.api.deps import SESSION_COOKIE_NAME, get_auth_service, get_current_user_optional, get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
-COOKIE_NAME = "subslayer_session"
 COOKIE_MAX_AGE = 7 * 24 * 3600  # 7 days
 COOKIE_SAMESITE = "lax"
 COOKIE_PATH = "/"
@@ -39,14 +38,14 @@ def _cookie_samesite() -> str:
 
 
 def _frontend_url() -> str:
-    return os.getenv("FRONTEND_URL", "https://subslayer-ai.vercel.app" if os.getenv("RENDER") else "http://localhost:8443").rstrip("/")
+    return os.getenv("FRONTEND_URL", "http://localhost:8443").rstrip("/")
 
 
 def _set_session_cookie(response: Response, session_id: str) -> None:
     is_secure = _is_cookie_secure()
     samesite = _cookie_samesite()
     response.set_cookie(
-        key=COOKIE_NAME,
+        key=SESSION_COOKIE_NAME,
         value=session_id,
         max_age=COOKIE_MAX_AGE,
         httponly=True,
@@ -60,7 +59,7 @@ def _clear_session_cookie(response: Response) -> None:
     is_secure = _is_cookie_secure()
     samesite = _cookie_samesite()
     response.delete_cookie(
-        key=COOKIE_NAME,
+        key=SESSION_COOKIE_NAME,
         path=COOKIE_PATH,
         samesite=samesite,
         secure=is_secure,
@@ -123,7 +122,7 @@ async def logout(
     response: Response,
     auth_service: AuthService = Depends(get_auth_service),
 ):
-    session_id = request.cookies.get(COOKIE_NAME)
+    session_id = request.cookies.get(SESSION_COOKIE_NAME)
     if not session_id:
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
@@ -239,7 +238,7 @@ async def google_auth(
         # Validate ID token with Google's tokeninfo endpoint
         try:
             tokeninfo_url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(req.credential)}"
-            req_obj = urllib.request.Request(tokeninfo_url, headers={"User-Agent": "SubSlayer-AI"})
+            req_obj = urllib.request.Request(tokeninfo_url, headers={"User-Agent": "Tally"})
             with urllib.request.urlopen(req_obj, timeout=10) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             
@@ -314,7 +313,7 @@ async def google_callback(
         token_req = urllib.request.Request(
             "https://oauth2.googleapis.com/token",
             data=token_data,
-            headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": "SubSlayer-AI"},
+            headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Tally"},
         )
         with urllib.request.urlopen(token_req, timeout=10) as resp:
             token_res = json.loads(resp.read().decode("utf-8"))
@@ -326,7 +325,7 @@ async def google_callback(
         # Fetch user info
         user_req = urllib.request.Request(
             "https://www.googleapis.com/oauth2/v3/userinfo",
-            headers={"Authorization": f"Bearer {access_token}", "User-Agent": "SubSlayer-AI"},
+            headers={"Authorization": f"Bearer {access_token}", "User-Agent": "Tally"},
         )
         with urllib.request.urlopen(user_req, timeout=10) as resp:
             user_data = json.loads(resp.read().decode("utf-8"))

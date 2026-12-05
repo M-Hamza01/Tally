@@ -6,7 +6,6 @@ import { toast } from "../ui"
 import { Dialog } from "../ui/Dialog"
 import { Button } from "../ui/Button"
 import { Input } from "../ui/Input"
-import { SubSlayerLogo } from "../common/SubSlayerLogo"
 
 export interface AuthModalProps {
   open: boolean
@@ -107,7 +106,7 @@ export function AuthModal({
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            background: "#f3ebf6",
+            background: "var(--pale)",
             padding: "4px",
             borderRadius: "10px",
             marginBottom: "20px",
@@ -124,7 +123,7 @@ export function AuthModal({
               fontSize: "13px",
               fontWeight: mode === "login" ? 700 : 500,
               background: mode === "login" ? "#ffffff" : "transparent",
-              color: mode === "login" ? "var(--color-ink)" : "#7a6e80",
+              color: mode === "login" ? "var(--color-ink)" : "var(--color-muted)",
               boxShadow: mode === "login" ? "0 2px 6px rgba(0,0,0,0.08)" : "none",
               cursor: "pointer",
               transition: "all 0.15s ease",
@@ -142,7 +141,7 @@ export function AuthModal({
               fontSize: "13px",
               fontWeight: mode === "signup" ? 700 : 500,
               background: mode === "signup" ? "#ffffff" : "transparent",
-              color: mode === "signup" ? "var(--color-ink)" : "#7a6e80",
+              color: mode === "signup" ? "var(--color-ink)" : "var(--color-muted)",
               boxShadow: mode === "signup" ? "0 2px 6px rgba(0,0,0,0.08)" : "none",
               cursor: "pointer",
               transition: "all 0.15s ease",
@@ -197,7 +196,7 @@ export function AuthModal({
                     left: "12px",
                     top: "50%",
                     transform: "translateY(-50%)",
-                    color: "#a49ca6",
+                    color: "var(--color-muted)",
                   }}
                 />
                 <Input
@@ -233,7 +232,7 @@ export function AuthModal({
                   left: "12px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  color: "#a49ca6",
+                  color: "var(--color-muted)",
                 }}
               />
               <Input
@@ -268,7 +267,7 @@ export function AuthModal({
                   left: "12px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  color: "#a49ca6",
+                  color: "var(--color-muted)",
                 }}
               />
               <Input
@@ -290,7 +289,7 @@ export function AuthModal({
                   transform: "translateY(-50%)",
                   background: "transparent",
                   border: "none",
-                  color: "#a49ca6",
+                  color: "var(--color-muted)",
                   cursor: "pointer",
                   padding: "4px",
                   display: "flex",

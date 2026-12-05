@@ -22,9 +22,9 @@ export function Toaster({ position = "bottom-right" }: ToasterProps) {
   return (
     <aside
       aria-label="Notifications"
-      className={`subslayer-toaster-viewport subslayer-toaster-${position}`}
+      className={`tally-toaster-viewport tally-toaster-${position}`}
     >
-      <div className="subslayer-toaster-list">
+      <div className="tally-toaster-list">
         {toasts.map((item) => (
           <ToastItem
             key={item.id}

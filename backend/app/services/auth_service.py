@@ -72,7 +72,7 @@ class AuthService:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);")
 
-    AUTH_PEPPER = os.getenv("AUTH_PEPPER", "subslayer_sec_pepper_v1_auth_2026")
+    AUTH_PEPPER = os.getenv("AUTH_PEPPER", "tally_sec_pepper_v1_auth_2026")
     PBKDF2_ROUNDS = 120_000
 
     @classmethod
@@ -128,7 +128,7 @@ class AuthService:
             conn.execute("""
                 INSERT OR IGNORE INTO users (id, email, name, password_hash, salt, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, ("usr_demo_001", "demo@subslayer.ai", "Demo User", pwd_hash, salt, now, now))
+            """, ("usr_demo_001", "demo@tally.example", "Demo User", pwd_hash, salt, now, now))
 
     def reset(self):
         """Clears all users and sessions and reseeds the default demo user."""

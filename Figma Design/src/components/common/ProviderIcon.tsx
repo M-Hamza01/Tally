@@ -78,7 +78,7 @@ export function ProviderIcon({ sub, small = false, className = "" }: ProviderIco
         width: `${size}px`,
         height: `${size}px`,
         borderRadius: small ? "5px" : "8px",
-        background: "linear-gradient(135deg, #72556e 0%, #4a3348 100%)",
+        background: "var(--color-ink)",
         color: "#ffffff",
         display: "inline-flex",
         alignItems: "center",

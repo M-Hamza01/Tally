@@ -39,16 +39,16 @@ export function BrowserWindowFrame({
         display: "flex",
         flexDirection: "column",
         minHeight: "100vh",
-        background: "var(--color-paper, #f8f7f8)",
-        color: "var(--color-ink, #302b32)",
+        background: "var(--color-paper)",
+        color: "var(--color-ink)",
         fontFamily: "var(--font-sans), 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
       {/* 1. Tally Clean Top Navigation Bar */}
       <header
         style={{
-          background: "#ffffff",
-          borderBottom: "1px solid var(--color-line, #e8e4e6)",
+          background: "var(--surface)",
+          borderBottom: "1px solid var(--color-line)",
           padding: "0 28px",
           height: "64px",
           display: "flex",
@@ -57,21 +57,21 @@ export function BrowserWindowFrame({
           position: "sticky",
           top: 0,
           zIndex: 100,
-          boxShadow: "0 1px 3px rgba(48, 43, 50, 0.03)",
+          boxShadow: "0 1px 3px rgba(26, 26, 24, 0.03)",
         }}
       >
         {/* Left: Tally Brand & Back Link */}
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <Brand onClick={onBackToHub} />
 
-          <div style={{ width: "1px", height: "20px", background: "#e8e4e6" }} />
+          <div style={{ width: "1px", height: "20px", background: "var(--border)" }} />
 
           <button
             onClick={onBackToHub}
             style={{
               background: "transparent",
               border: "none",
-              color: "var(--color-muted, #817a83)",
+              color: "var(--color-muted)",
               fontSize: "13px",
               fontWeight: 550,
               cursor: "pointer",
@@ -83,11 +83,11 @@ export function BrowserWindowFrame({
               transition: "color 0.15s, background 0.15s",
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.color = "var(--color-ink, #302b32)"
-              e.currentTarget.style.background = "#f7f1fa"
+              e.currentTarget.style.color = "var(--color-ink)"
+              e.currentTarget.style.background = "var(--pale)"
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.color = "var(--color-muted, #817a83)"
+              e.currentTarget.style.color = "var(--color-muted)"
               e.currentTarget.style.background = "transparent"
             }}
           >
@@ -101,13 +101,13 @@ export function BrowserWindowFrame({
             display: "inline-flex",
             alignItems: "center",
             gap: "7px",
-            background: "#f7f1fa",
-            border: "1px solid #e6daed",
+            background: "var(--pale)",
+            border: "1px solid var(--color-brand-line)",
             padding: "5px 14px",
             borderRadius: "20px",
             fontSize: "12px",
             fontWeight: 600,
-            color: "var(--accent, #72556e)",
+            color: "var(--accent)",
           }}
         >
           <span
@@ -115,7 +115,7 @@ export function BrowserWindowFrame({
               width: "7px",
               height: "7px",
               borderRadius: "50%",
-              background: "#72556e",
+              background: "var(--accent)",
               display: "inline-block",
             }}
           />
@@ -129,9 +129,9 @@ export function BrowserWindowFrame({
             onClick={onRunAgent}
             disabled={isAgentRunning || isCancelled}
             style={{
-              background: isCancelled ? "#f0ebf2" : "var(--accent, #72556e)",
-              color: isCancelled ? "#817a83" : "#ffffff",
-              border: isCancelled ? "1px solid #e8e4e6" : "none",
+              background: isCancelled ? "var(--color-wash)" : "var(--color-brand)",
+              color: isCancelled ? "var(--color-muted)" : "var(--color-ink)",
+              border: isCancelled ? "1px solid var(--border)" : "none",
               padding: "8px 16px",
               borderRadius: "7px",
               fontSize: "13px",
@@ -144,12 +144,12 @@ export function BrowserWindowFrame({
             }}
             onMouseOver={(e) => {
               if (!isCancelled && !isAgentRunning) {
-                e.currentTarget.style.background = "var(--accent-dark, #5b4058)"
+                e.currentTarget.style.background = "var(--color-brand-hover)"
               }
             }}
             onMouseOut={(e) => {
               if (!isCancelled && !isAgentRunning) {
-                e.currentTarget.style.background = "var(--accent, #72556e)"
+                e.currentTarget.style.background = "var(--color-brand)"
               }
             }}
             title="Deploy Tally browser agent to cancel this subscription"
@@ -157,7 +157,7 @@ export function BrowserWindowFrame({
             <Sparkles size={14} />
             <span>
               {isCancelled
-                ? "Subscription Slayed ✓"
+                ? "Simulated cancellation complete"
                 : isAgentRunning
                 ? "Agent Running..."
                 : "⚡ Auto-Cancel with AI"}
@@ -169,9 +169,9 @@ export function BrowserWindowFrame({
             <button
               onClick={onSwitchProvider}
               style={{
-                background: "#ffffff",
-                border: "1px solid var(--color-line, #e8e4e6)",
-                color: "var(--color-ink, #302b32)",
+                background: "var(--surface)",
+                border: "1px solid var(--color-line)",
+                color: "var(--color-ink)",
                 padding: "7px 12px",
                 borderRadius: "7px",
                 fontSize: "12px",
@@ -179,8 +179,8 @@ export function BrowserWindowFrame({
                 cursor: "pointer",
                 transition: "background 0.15s",
               }}
-              onMouseOver={(e) => (e.currentTarget.style.background = "#f8f7f8")}
-              onMouseOut={(e) => (e.currentTarget.style.background = "#ffffff")}
+              onMouseOver={(e) => (e.currentTarget.style.background = "var(--color-paper)")}
+              onMouseOut={(e) => (e.currentTarget.style.background = "var(--surface)")}
             >
               Switch to {otherProviderName} →
             </button>
@@ -196,8 +196,8 @@ export function BrowserWindowFrame({
           width: "calc(100% - 48px)",
           borderRadius: "12px",
           overflow: "hidden",
-          border: "1px solid var(--color-line, #e8e4e6)",
-          boxShadow: "0 10px 32px rgba(48, 43, 50, 0.08)",
+          border: "1px solid var(--color-line)",
+          boxShadow: "0 10px 32px rgba(26, 26, 24, 0.08)",
           background: provider === "spotify" ? "#121212" : "#ffffff",
           display: "flex",
           flexDirection: "column",
@@ -206,8 +206,8 @@ export function BrowserWindowFrame({
         {/* Browser Top Window Chrome */}
         <div
           style={{
-            background: "#fcfbfa",
-            borderBottom: "1px solid var(--color-line, #e8e4e6)",
+            background: "var(--surface)",
+            borderBottom: "1px solid var(--color-line)",
             padding: "9px 16px",
             display: "flex",
             alignItems: "center",
@@ -222,7 +222,7 @@ export function BrowserWindowFrame({
           </div>
 
           {/* Navigation Controls */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#817a83" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--color-muted)" }}>
             <ArrowLeft size={13} style={{ cursor: "pointer" }} />
             <ArrowRight size={13} style={{ cursor: "pointer", opacity: 0.4 }} />
             <RotateCw size={12} style={{ cursor: "pointer", marginLeft: "2px" }} />
@@ -233,21 +233,21 @@ export function BrowserWindowFrame({
             style={{
               flex: 1,
               maxWidth: "680px",
-              background: "#f3eff5",
-              border: "1px solid #e8e0e9",
+              background: "var(--color-paper)",
+              border: "1px solid var(--border)",
               borderRadius: "7px",
               padding: "5px 14px",
               display: "flex",
               alignItems: "center",
               gap: "8px",
               fontSize: "12.5px",
-              color: "#302b32",
+              color: "var(--color-ink)",
               margin: "0 auto",
             }}
           >
-            <Lock size={12} color="var(--accent, #72556e)" />
-            <span style={{ color: "#302b32", fontWeight: 550 }}>{url}</span>
-            <span style={{ marginLeft: "auto", fontSize: "11px", color: "#817a83" }}>
+            <Lock size={12} color="var(--accent)" />
+            <span style={{ color: "var(--color-ink)", fontWeight: 550 }}>{url}</span>
+            <span style={{ marginLeft: "auto", fontSize: "11px", color: "var(--color-muted)" }}>
               SSL Secured
             </span>
           </div>

@@ -1,7 +1,6 @@
 import type {
   AgentCompletedEvent,
   AgentStepEvent,
-  CancelAgentResponse,
   CancellationTask,
   Subscription,
   User,
@@ -17,7 +16,7 @@ async function responseError(res: Response): Promise<Error> {
 
 export function getAuthHeaders(extraHeaders: Record<string, string> = {}): Record<string, string> {
   const headers: Record<string, string> = { ...extraHeaders }
-  const sessionId = typeof window !== "undefined" ? localStorage.getItem("subslayer_session") : null
+  const sessionId = typeof window !== "undefined" ? localStorage.getItem("tally_session") : null
   if (sessionId) {
     headers["Authorization"] = `Bearer ${sessionId}`
     headers["X-Session-ID"] = sessionId
@@ -56,7 +55,7 @@ export async function loginApi(email: string, password: string): Promise<User> {
     throw new Error(data.message || "Failed to log in")
   }
   if (data.sessionId) {
-    localStorage.setItem("subslayer_session", data.sessionId)
+    localStorage.setItem("tally_session", data.sessionId)
   }
   return data.user
 }
@@ -80,7 +79,7 @@ export async function signupApi(
     throw new Error(data.message || "Failed to create account")
   }
   if (data.sessionId) {
-    localStorage.setItem("subslayer_session", data.sessionId)
+    localStorage.setItem("tally_session", data.sessionId)
   }
   return data.user
 }
@@ -128,7 +127,7 @@ export async function logoutApi(): Promise<void> {
   } catch (err) {
     console.error("Logout request failed:", err)
   } finally {
-    localStorage.removeItem("subslayer_session")
+    localStorage.removeItem("tally_session")
   }
 }
 
@@ -169,7 +168,7 @@ export async function googleLoginWithCredentialApi(credential: string): Promise<
     throw new Error(data.message || "Google sign-in failed")
   }
   if (data.sessionId) {
-    localStorage.setItem("subslayer_session", data.sessionId)
+    localStorage.setItem("tally_session", data.sessionId)
   }
   return data.user
 }
@@ -228,7 +227,7 @@ export async function analyzeSubscriptionApi(sub: Subscription): Promise<AiAnaly
       provider: matchedProvider,
       monthly_cost_cents: monthlyCostCents,
       category: sub.category,
-      user_note: "Evaluating recurring subscription value and vampire traits",
+      user_note: "Evaluating recurring subscription cost",
     }),
   })
 
@@ -236,7 +235,7 @@ export async function analyzeSubscriptionApi(sub: Subscription): Promise<AiAnaly
   const result = await res.json()
   const raw = result.analysis
   let riskScore = (sub.vampireScore ?? 65)
-  let reason = typeof raw === "string" ? raw : "High recurring cost with vampire traits."
+  let reason = typeof raw === "string" ? raw : "Review this recurring cost."
   let monthlySavingsCents = monthlyCostCents
 
   if (typeof raw === "string") {
@@ -251,7 +250,7 @@ export async function analyzeSubscriptionApi(sub: Subscription): Promise<AiAnaly
   }
 
   const annualSavingsDollars = (monthlySavingsCents * 12) / 100
-  const formattedSummary = `${reason} (Vampire Risk: ${riskScore}/100)`
+  const formattedSummary = `${reason} (Renewal risk: ${riskScore}/100)`
 
   return {
     riskScore,
@@ -264,28 +263,6 @@ export async function analyzeSubscriptionApi(sub: Subscription): Promise<AiAnaly
 }
 
 // 3. Autonomous Agent Cancellation
-export async function startCancellationAgentApi(
-  subscriptionId: string,
-  provider: string = "generic",
-): Promise<CancelAgentResponse> {
-  const idempotencyKey = `cancel_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
-  const res = await fetch(`${API_BASE_URL}/api/agent/cancel`, {
-    method: "POST",
-    credentials: "include",
-    headers: getAuthHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({
-      subscriptionId,
-      provider: provider.toLowerCase(),
-      confirmation: true,
-      idempotencyKey,
-    }),
-  })
-  if (!res.ok) {
-    throw await responseError(res)
-  }
-  return await res.json()
-}
-
 export async function getCancellationTaskApi(
   taskId: string,
   signal: AbortSignal,

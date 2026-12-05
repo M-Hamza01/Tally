@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Dashboard } from "./components/dashboard/Dashboard"
-import { Landing } from "./components/landing/Landing"
+import TallyLogo from "./components/common/TallyLogo"
+import Landing from "./components/landing/Landing"
 import { LoginPage } from "./components/auth/LoginPage"
 import { SpotifyDemoPortal } from "./components/demo-sites/SpotifyDemoPortal"
 import { AdobeDemoPortal } from "./components/demo-sites/AdobeDemoPortal"
@@ -27,9 +28,9 @@ export default function App() {
   const [page, setPage] = useState<Page>(getHashPage())
   const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
-  const [name, setName] = useState(() => readStored("subslayer-name", "Alex"))
+  const [name, setName] = useState(() => readStored("tally-name", "Alex"))
   const [subscriptions, setSubscriptions] = useState<Subscription[]>(() =>
-    readStored("subslayer-subscriptions-v2", seedSubscriptions),
+    readStored("tally-subscriptions-v2", seedSubscriptions),
   )
 
   // 1. Initial Session Inspection (Query Param, Hash, & Cookie)
@@ -51,7 +52,7 @@ export default function App() {
       }
 
       if (extractedSessionId) {
-        localStorage.setItem("subslayer_session", extractedSessionId)
+        localStorage.setItem("tally_session", extractedSessionId)
         // Clean URL cleanly without reloading
         const targetHash = window.location.hash.includes("app") ? "#app" : ""
         window.history.replaceState(null, "", window.location.pathname + targetHash)
@@ -102,7 +103,7 @@ export default function App() {
   // 3. Local storage persistence for subscriptions
   useEffect(() => {
     try {
-      localStorage.setItem("subslayer-subscriptions-v2", JSON.stringify(subscriptions))
+      localStorage.setItem("tally-subscriptions-v2", JSON.stringify(subscriptions))
     } catch {
       /* Safe fallback */
     }
@@ -142,16 +143,12 @@ export default function App() {
     setCurrentUser(user)
     setName(user.name)
     try {
-      localStorage.setItem("subslayer-name", JSON.stringify(user.name))
+      localStorage.setItem("tally-name", JSON.stringify(user.name))
     } catch {
       /* Safe fallback */
     }
     window.location.hash = "app"
     setPage("app")
-  }
-
-  function resetSeedData() {
-    setSubscriptions(seedSubscriptions)
   }
 
   if (checkingAuth) {
@@ -163,33 +160,17 @@ export default function App() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#faf7fb",
+          background: "var(--color-paper)",
           fontFamily: "Inter, system-ui, sans-serif",
           gap: "16px",
         }}
       >
-        <div
-          style={{
-            width: "48px",
-            height: "48px",
-            borderRadius: "14px",
-            background: "linear-gradient(135deg, #704b73 0%, #4a2d4e 100%)",
-            color: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "22px",
-            fontWeight: 800,
-            boxShadow: "0 8px 24px rgba(74, 45, 78, 0.25)",
-          }}
-        >
-          S
-        </div>
+        <TallyLogo size={40} />
         <div style={{ textAlign: "center" }}>
-          <p style={{ margin: 0, fontWeight: 750, fontSize: "16px", color: "#19141c" }}>
+          <p style={{ margin: 0, fontWeight: 750, fontSize: "16px", color: "var(--color-ink)" }}>
             Tally
           </p>
-          <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: "#2d1f33", fontWeight: 550 }}>
+          <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: "var(--color-ink-soft)", fontWeight: 550 }}>
             Verifying secure session...
           </p>
         </div>
@@ -210,37 +191,19 @@ export default function App() {
         <SpotifyDemoPortal
           onNavigate={navigate}
           onOpenSplit={() => navigate("sandbox")}
-          currentSubscription={subscriptions.find(
-            (s) => s.provider === "spotify" || s.name.toLowerCase().includes("spotify"),
-          )}
-          onSubscriptionUpdated={(sub) =>
-            setSubscriptions(subscriptions.map((s) => (s.id === sub.id ? sub : s)))
-          }
         />
       ) : page === "demo-adobe" ? (
         <AdobeDemoPortal
           onNavigate={navigate}
           onOpenSplit={() => navigate("sandbox")}
-          currentSubscription={subscriptions.find(
-            (s) => s.provider === "adobe" || s.name.toLowerCase().includes("adobe"),
-          )}
-          onSubscriptionUpdated={(sub) =>
-            setSubscriptions(subscriptions.map((s) => (s.id === sub.id ? sub : s)))
-          }
         />
       ) : page === "sandbox" ? (
-        <SandboxSplitView
-          onNavigate={navigate}
-          subscriptions={subscriptions}
-          setSubscriptions={setSubscriptions}
-        />
+        <SandboxSplitView onNavigate={navigate} />
       ) : page === "app" ? (
         <Dashboard
           name={currentUser?.name || name}
-          user={currentUser}
           subscriptions={subscriptions}
           setSubscriptions={setSubscriptions}
-          onResetSeedData={resetSeedData}
           logout={handleLogout}
           onNavigate={navigate}
         />

@@ -6,10 +6,6 @@ import {
 } from "lucide-react"
 
 import type { Page, Subscription } from "../../types"
-import {
-  startCancellationAgentApi,
-  updateSubscriptionApi,
-} from "../../services/api"
 import { SpotifyLogo, SpotifyWordmark } from "../common/PlatformLogos"
 import { BrowserWindowFrame } from "./BrowserWindowFrame"
 import { AgentActionOverlay } from "./AgentActionOverlay"
@@ -40,10 +36,10 @@ export function SpotifyDemoPortal({
   const [showAgentOverlay, setShowAgentOverlay] = useState(false)
 
   const agentStepMessages = [
-    "Connecting to Spotify Account Gateway...",
-    "Locating Premium Individual Plan (Visa •••• 4242)...",
-    "Submitting autonomous cancellation protocol via Spotify API...",
-    "Verified: Cancellation successful! Next billing $0.00.",
+    "Opening the sample Spotify account...",
+    "Locating the sample Premium Individual plan...",
+    "Submitting a simulated cancellation request...",
+    "Simulated Spotify cancellation complete.",
   ]
 
   useEffect(() => {
@@ -68,15 +64,7 @@ export function SpotifyDemoPortal({
     await new Promise((r) => setTimeout(r, 750))
     setAgentStep(3)
 
-    // Step 3: Trigger API
-    const subId = currentSubscription?.id || "sub_04"
-    try {
-      await startCancellationAgentApi(subId, "spotify")
-    } catch {
-      // Backend simulation fallback
-    }
-
-    // Step 4: Verification
+    // Complete the scripted practice run
     await new Promise((r) => setTimeout(r, 700))
     setAgentStep(4)
     setSubStatus("Cancelled")
@@ -87,16 +75,13 @@ export function SpotifyDemoPortal({
         status: "Cancelled",
       }
       onSubscriptionUpdated?.(updatedSub)
-      try {
-        await updateSubscriptionApi(currentSubscription.id, { status: "Cancelled" })
-      } catch {}
     }
 
     setIsAgentRunning(false)
   }
 
   // Confirm manual cancellation on Spotify
-  async function handleManualCancelConfirm() {
+  function handleManualCancelConfirm() {
     setShowCancelModal(false)
     setSubStatus("Cancelled")
 
@@ -106,9 +91,6 @@ export function SpotifyDemoPortal({
         status: "Cancelled",
       }
       onSubscriptionUpdated?.(updatedSub)
-      try {
-        await updateSubscriptionApi(currentSubscription.id, { status: "Cancelled" })
-      } catch {}
     }
   }
 
@@ -209,12 +191,12 @@ export function SpotifyDemoPortal({
           </h1>
         </div>
 
-        {/* Slayed Announcement Banner */}
+        {/* Practice outcome */}
         {subStatus === "Cancelled" && (
           <div
             style={{
-              background: "#1a161f",
-              border: "1px solid var(--accent, #72556e)",
+              background: "#242421",
+              border: "1px solid var(--color-brand)",
               borderRadius: "10px",
               padding: "16px 20px",
               marginBottom: "28px",
@@ -230,8 +212,8 @@ export function SpotifyDemoPortal({
                   width: "36px",
                   height: "36px",
                   borderRadius: "50%",
-                  background: "var(--accent, #72556e)",
-                  color: "#ffffff",
+                  background: "var(--color-brand)",
+                  color: "var(--color-ink)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -242,9 +224,9 @@ export function SpotifyDemoPortal({
               </div>
               <div>
                 <strong style={{ fontSize: "15px", color: "#ffffff", display: "block" }}>
-                  Subscription Slayed by Tally
+                  Simulated cancellation complete
                 </strong>
-                <span style={{ fontSize: "13px", color: "#d1c7d6" }}>
+                <span style={{ fontSize: "13px", color: "#e8e6df" }}>
                   Your Spotify Premium will end on June 26, 2026. Account will switch to Spotify Free with $0.00 further charges.
                 </span>
               </div>
@@ -252,14 +234,14 @@ export function SpotifyDemoPortal({
 
             <span
               style={{
-                background: "#f7f1fa",
-                color: "var(--accent, #72556e)",
+                background: "var(--pale)",
+                color: "var(--accent)",
                 fontWeight: 700,
                 fontSize: "11px",
                 padding: "4px 12px",
                 borderRadius: "20px",
                 whiteSpace: "nowrap",
-                border: "1px solid #e6daed",
+                border: "1px solid var(--color-brand-line)",
               }}
             >
               FREE TIER PENDING

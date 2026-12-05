@@ -115,9 +115,9 @@ export function ProfileDialog({
             alignItems: "center",
             gap: "16px",
             padding: "16px",
-            background: "#f7f2f8",
+            background: "var(--pale)",
             borderRadius: "12px",
-            border: "1px solid #ebdfee",
+            border: "1px solid var(--color-brand-line)",
           }}
         >
           <div
@@ -125,14 +125,14 @@ export function ProfileDialog({
               width: "52px",
               height: "52px",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, #704b73 0%, #4a2d4e 100%)",
+              background: "var(--color-ink)",
               color: "#ffffff",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "22px",
               fontWeight: 800,
-              boxShadow: "0 4px 12px rgba(74, 45, 78, 0.2)",
+              boxShadow: "0 4px 12px rgba(26, 26, 24, 0.2)",
               flexShrink: 0,
             }}
           >
@@ -185,12 +185,12 @@ export function ProfileDialog({
                     fontWeight: 750,
                     padding: "3px 8px",
                     borderRadius: "6px",
-                    background: "#f3ebf6",
-                    color: "#411d4b",
+                    background: "var(--pale)",
+                    color: "var(--accent)",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "4px",
-                    border: "1px solid #d8bddf",
+                    border: "1px solid var(--color-brand-line)",
                   }}
                 >
                   <KeyRound size={12} />
@@ -201,7 +201,7 @@ export function ProfileDialog({
             <div
               style={{
                 fontSize: "14px",
-                color: "#19141c",
+                color: "var(--color-ink)",
                 fontWeight: 600,
                 marginTop: "3px",
                 overflow: "hidden",
@@ -215,7 +215,7 @@ export function ProfileDialog({
               <div
                 style={{
                   fontSize: "13px",
-                  color: "#2d1f33",
+                  color: "var(--color-ink-soft)",
                   fontWeight: 550,
                   marginTop: "4px",
                   display: "flex",
@@ -244,7 +244,7 @@ export function ProfileDialog({
                   left: "12px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  color: "#7e7082",
+                  color: "var(--color-muted)",
                 }}
               />
               <Input
@@ -268,7 +268,7 @@ export function ProfileDialog({
           </div>
         </form>
 
-        <div style={{ height: "1px", background: "#ebdfee" }} />
+        <div style={{ height: "1px", background: "var(--color-brand-line)" }} />
 
         {/* Section 2: Security & Password */}
         <div>
@@ -302,11 +302,11 @@ export function ProfileDialog({
           ) : (
             <form onSubmit={handleChangePassword} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
               <div>
-                <label style={{ fontSize: "13.5px", fontWeight: 750, color: "#19141c", display: "block", marginBottom: "4px" }}>
+                <label style={{ fontSize: "13.5px", fontWeight: 750, color: "var(--color-ink)", display: "block", marginBottom: "4px" }}>
                   Current Password
                 </label>
                 <div style={{ position: "relative" }}>
-                  <Lock size={15} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#7e7082" }} />
+                  <Lock size={15} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--color-muted)" }} />
                   <Input
                     type={showCurrent ? "text" : "password"}
                     value={currentPassword}
@@ -318,7 +318,7 @@ export function ProfileDialog({
                   <button
                     type="button"
                     onClick={() => setShowCurrent(!showCurrent)}
-                    style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#412f47", cursor: "pointer", padding: "4px" }}
+                    style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--color-ink-soft)", cursor: "pointer", padding: "4px" }}
                   >
                     {showCurrent ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
@@ -326,11 +326,11 @@ export function ProfileDialog({
               </div>
 
               <div>
-                <label style={{ fontSize: "13.5px", fontWeight: 750, color: "#19141c", display: "block", marginBottom: "4px" }}>
+                <label style={{ fontSize: "13.5px", fontWeight: 750, color: "var(--color-ink)", display: "block", marginBottom: "4px" }}>
                   New Password (at least 6 characters)
                 </label>
                 <div style={{ position: "relative" }}>
-                  <Lock size={15} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#7e7082" }} />
+                  <Lock size={15} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--color-muted)" }} />
                   <Input
                     type={showNew ? "text" : "password"}
                     value={newPassword}
@@ -342,7 +342,7 @@ export function ProfileDialog({
                   <button
                     type="button"
                     onClick={() => setShowNew(!showNew)}
-                    style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#412f47", cursor: "pointer", padding: "4px" }}
+                    style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--color-ink-soft)", cursor: "pointer", padding: "4px" }}
                   >
                     {showNew ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
@@ -350,7 +350,7 @@ export function ProfileDialog({
               </div>
 
               <div>
-                <label style={{ fontSize: "13.5px", fontWeight: 750, color: "#19141c", display: "block", marginBottom: "4px" }}>
+                <label style={{ fontSize: "13.5px", fontWeight: 750, color: "var(--color-ink)", display: "block", marginBottom: "4px" }}>
                   Confirm New Password
                 </label>
                 <Input
@@ -376,11 +376,11 @@ export function ProfileDialog({
           )}
         </div>
 
-        <div style={{ height: "1px", background: "#ebdfee" }} />
+        <div style={{ height: "1px", background: "var(--color-brand-line)" }} />
 
         {/* Section 3: Sign Out Button */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: "13.5px", color: "#251829", fontWeight: 600 }}>
+          <span style={{ fontSize: "13.5px", color: "var(--color-ink)", fontWeight: 600 }}>
             End current session on this device
           </span>
           <Button

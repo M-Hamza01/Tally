@@ -5,6 +5,8 @@ from app.services.cancellation_orchestrator import CancellationOrchestrator
 from app.services.auth_service import AuthService
 from app.domain.auth_models import UserProfile
 
+SESSION_COOKIE_NAME = "tally_session"
+
 _subscription_repo = SubscriptionRepository()
 _orchestrator = CancellationOrchestrator(_subscription_repo)
 _auth_service = AuthService()
@@ -22,7 +24,7 @@ def get_current_user_optional(
     request: Request,
     auth_service: AuthService = Depends(get_auth_service)
 ) -> Optional[UserProfile]:
-    session_id = request.cookies.get("subslayer_session")
+    session_id = request.cookies.get(SESSION_COOKIE_NAME)
     if not session_id:
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):

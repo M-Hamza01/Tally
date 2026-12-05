@@ -1,5 +1,6 @@
 {
-  "description": "Effortlessly manage and automate your subscriptions across various providers, ensuring seamless control without human intervention for ultimate convenience.",
+  "title": "Tally — Subscription Tracker and Cancellation Demo",
+  "description": "Review upcoming renewals and try cancellation in a simulated provider account.",
   "robots": {
     "index": false
   },

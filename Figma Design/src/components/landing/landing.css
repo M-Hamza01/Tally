@@ -1,0 +1,494 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
+.tally-landing {
+  --landing-paper: var(--color-paper);
+  --landing-surface: var(--color-surface);
+  --landing-ink: var(--color-ink);
+  --landing-muted: var(--color-muted);
+  --landing-line: var(--color-line);
+  --landing-wash: var(--color-wash);
+  --landing-accent: var(--color-brand);
+  --landing-accent-wash: var(--color-brand-wash);
+  --landing-display: 'Instrument Serif', Georgia, serif;
+  min-height: 100vh;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+
+.tally-landing-frame {
+  width: min(1248px, calc(100% - 112px));
+  margin-inline: auto;
+}
+
+.tally-landing :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--landing-ink);
+  outline-offset: 5px;
+}
+
+.tally-landing-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 82px;
+  border-bottom: 1px solid var(--landing-line);
+}
+
+.tally-landing-wordmark,
+.tally-landing-nav-links,
+.tally-landing-nav-actions {
+  display: flex;
+  align-items: center;
+}
+
+.tally-landing-wordmark {
+  width: fit-content;
+  gap: 10px;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -.065em;
+  line-height: 1;
+}
+
+.tally-landing-nav-links {
+  gap: 32px;
+  color: var(--landing-muted);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.tally-landing-nav-links :is(a, button):hover,
+.tally-landing-login:hover,
+.tally-landing-text-action:hover,
+.tally-landing-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.tally-landing-nav-actions {
+  justify-content: flex-end;
+  gap: 20px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.tally-landing-nav-cta,
+.tally-landing-primary,
+.tally-landing-text-action,
+.tally-landing-demo-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.tally-landing-nav-cta {
+  padding: 9px 14px;
+  border: 1px solid var(--landing-ink);
+  border-radius: 6px;
+}
+
+.tally-landing-nav-cta:hover {
+  background: var(--landing-wash);
+}
+
+.tally-landing-account {
+  position: relative;
+  z-index: 2;
+}
+
+.tally-landing-account summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tally-landing-account summary::-webkit-details-marker {
+  display: none;
+}
+
+.tally-landing-account summary :is(img, span) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--landing-accent-wash);
+  object-fit: cover;
+}
+
+.tally-landing-account-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(248px, calc(100vw - 48px));
+  padding: 14px;
+  border: 1px solid var(--landing-line);
+  border-radius: 8px;
+  background: var(--landing-paper);
+  box-shadow: 0 6px 22px #1a1a1814;
+}
+
+.tally-landing-account-panel > :is(strong, p) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.tally-landing-account-panel p {
+  margin-bottom: 8px;
+  color: var(--landing-muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+
+.tally-landing-account-panel button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 6px;
+  text-align: left;
+}
+
+.tally-landing-account-panel button:hover {
+  background: var(--landing-wash);
+}
+
+.tally-landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(30px, 5.4vw, 78px);
+  padding-block: 68px 72px;
+}
+
+.tally-landing-hero h1,
+.tally-landing-demo h2,
+.tally-landing-faq h2 {
+  font-family: var(--landing-display);
+  font-weight: 400;
+}
+
+.tally-landing-hero h1 {
+  font-size: clamp(57px, 6vw, 86px);
+  letter-spacing: -.025em;
+  line-height: .87;
+}
+
+.tally-landing-hero h1 em {
+  display: block;
+  margin-top: .11em;
+  color: #45443d;
+}
+
+.tally-landing-summary {
+  max-width: 38ch;
+  margin-top: 32px;
+  color: var(--landing-muted);
+  font-size: clamp(16px, 1.45vw, 19px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.tally-landing-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 13px 21px;
+  margin-top: 29px;
+}
+
+.tally-landing-primary {
+  min-height: 52px;
+  padding: 0 19px;
+  border: 1px solid #8bd65e;
+  border-radius: 7px;
+  background: var(--landing-accent);
+}
+
+.tally-landing-primary:hover {
+  border-color: var(--landing-ink);
+  background: #b1ee8a;
+}
+
+.tally-landing-text-action {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.tally-landing-preview {
+  min-width: 0;
+  padding: clamp(19px, 2.6vw, 38px);
+  border: 1px solid #373731;
+  border-radius: 13px;
+  background-color: #242421;
+  background-image: linear-gradient(#fcfcfb0b 1px, transparent 1px),
+    linear-gradient(90deg, #fcfcfb0b 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: var(--landing-surface);
+}
+
+.tally-landing-preview-header,
+.tally-landing-preview-header > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tally-landing-preview-header {
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.tally-landing-preview-header > span:last-child {
+  padding: 3px 7px;
+  border: 1px solid #77766d;
+  border-radius: 4px;
+  color: #e6e4dc;
+  font-weight: 450;
+  white-space: nowrap;
+}
+
+.tally-landing-preview-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin-block: 17px 13px;
+  color: #d8d6cd;
+  font-size: 13px;
+}
+
+.tally-landing-preview-total strong {
+  color: var(--landing-surface);
+  font-size: clamp(41px, 4.15vw, 60px);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.075em;
+  line-height: 1.08;
+}
+
+.tally-landing-preview-breakdown {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-bottom: 27px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.tally-landing-preview-breakdown span { flex-basis: 0; background: #96958a; }
+.tally-landing-preview-breakdown span:nth-child(2) { background: #c8c6b8; }
+.tally-landing-preview-breakdown span:nth-child(3) { background: var(--landing-accent); }
+
+.tally-landing-preview-renewals {
+  padding: 15px 17px 5px;
+  border-radius: 8px;
+  background: var(--landing-surface);
+  color: var(--landing-ink);
+}
+
+.tally-landing-preview-renewals h2 {
+  padding-bottom: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.tally-landing-preview-renewals ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tally-landing-preview-renewals li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding-block: 11px;
+  border-top: 1px solid var(--landing-line);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.tally-landing-preview-renewals time {
+  display: block;
+  margin-top: 2px;
+  color: var(--landing-muted);
+  font-size: 11px;
+}
+
+.tally-landing-workflow {
+  border-block: 1px solid var(--landing-line);
+  scroll-margin-top: 24px;
+}
+
+.tally-landing-workflow ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tally-landing-workflow li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 13px;
+  padding: 25px 22px;
+}
+
+.tally-landing-workflow li + li { border-left: 1px solid var(--landing-line); }
+.tally-landing-workflow li:first-child { padding-left: 0; }
+.tally-landing-workflow svg { margin-top: 2px; }
+
+.tally-landing-workflow h2 {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.tally-landing-workflow p {
+  margin-top: 3px;
+  color: var(--landing-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.tally-landing-demo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+  margin-top: 62px;
+  padding: 29px 36px;
+  border: 1px solid #d3e3c9;
+  border-radius: 9px;
+  background: var(--landing-accent-wash);
+}
+
+.tally-landing-demo p {
+  margin-top: 10px;
+  color: var(--landing-muted);
+  font-size: 15px;
+}
+
+.tally-landing-demo-action {
+  min-height: 45px;
+  padding: 0 15px;
+  border: 1px solid var(--landing-ink);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.tally-landing-demo-action:hover {
+  color: var(--landing-paper);
+  background: var(--landing-ink);
+}
+
+.tally-landing-faq {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  gap: 28px;
+  padding-block: 68px;
+  scroll-margin-top: 24px;
+}
+
+.tally-landing-demo h2,
+.tally-landing-faq h2 {
+  font-size: clamp(41px, 4vw, 58px);
+  line-height: 1.03;
+  letter-spacing: -.025em;
+}
+
+.tally-landing-faq-item {
+  border-top: 1px solid var(--landing-line);
+}
+
+.tally-landing-faq-item:last-child {
+  border-bottom: 1px solid var(--landing-line);
+}
+
+.tally-landing-faq-item h3 {
+  font-family: inherit;
+}
+
+.tally-landing-faq-item button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding-block: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.tally-landing-faq-item button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.tally-landing-faq-item svg {
+  flex: none;
+}
+
+.tally-landing-faq-item p {
+  max-width: 62ch;
+  padding: 0 28px 16px 0;
+  color: var(--landing-muted);
+  font-size: 14px;
+}
+
+.tally-landing-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 20px 30px;
+  border-top: 1px solid var(--landing-line);
+  color: var(--landing-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+  .tally-landing-frame { width: calc(100% - 64px); }
+  .tally-landing-nav-links { gap: 21px; }
+  .tally-landing-hero { padding-block: 54px; }
+  .tally-landing-hero h1 { font-size: clamp(49px, 6.1vw, 66px); }
+  .tally-landing-workflow li { padding-inline: 15px; }
+}
+
+@media (max-width: 760px) {
+  .tally-landing-frame { width: calc(100% - 40px); }
+  .tally-landing-nav { grid-template-columns: 1fr auto; min-height: 66px; }
+  .tally-landing-nav-links { display: none; }
+  .tally-landing-nav-actions { gap: 13px; }
+  .tally-landing-hero { grid-template-columns: 1fr; gap: 30px; padding-block: 44px 37px; }
+  .tally-landing-hero h1 { font-size: clamp(56px, 11.4vw, 82px); }
+  .tally-landing-summary { margin-top: 22px; }
+  .tally-landing-hero-actions { margin-top: 22px; }
+  .tally-landing-faq { grid-template-columns: 1fr; gap: 17px; padding-block: 46px; }
+  .tally-landing-demo { margin-top: 38px; padding: 23px; }
+}
+
+@media (max-width: 520px) {
+  .tally-landing-wordmark { font-size: 24px; }
+  .tally-landing-hero h1 { font-size: clamp(49px, 14vw, 69px); }
+  .tally-landing-hero-actions { gap: 8px 17px; }
+  .tally-landing-primary { min-height: 48px; padding-inline: 12px; font-size: 14px; }
+  .tally-landing-hero-actions svg { width: 14px; }
+  .tally-landing-text-action { gap: 5px; font-size: 13px; }
+  .tally-landing-preview { border-radius: 9px; }
+  .tally-landing-workflow ul { grid-template-columns: 1fr; }
+  .tally-landing-workflow li { padding: 15px 0; }
+  .tally-landing-workflow li + li { border-top: 1px solid var(--landing-line); border-left: 0; }
+  .tally-landing-demo { flex-direction: column; align-items: flex-start; }
+}

@@ -25,7 +25,7 @@ class AuthApiTests(unittest.TestCase):
         self.assertTrue(data["authenticated"])
         self.assertEqual(data["user"]["email"], "sarah@example.com")
         self.assertEqual(data["user"]["name"], "Sarah Connor")
-        self.assertIn("subslayer_session", res.headers.get("set-cookie", ""))
+        self.assertIn("tally_session", res.headers.get("set-cookie", ""))
 
     def test_signup_duplicate_email(self):
         payload = {
@@ -43,19 +43,19 @@ class AuthApiTests(unittest.TestCase):
     def test_login_demo_user(self):
         # Default seeded demo user
         payload = {
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "password123"
         }
         res = self.client.post("/api/auth/login", json=payload)
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertTrue(data["authenticated"])
-        self.assertEqual(data["user"]["email"], "demo@subslayer.ai")
-        self.assertIn("subslayer_session", res.headers.get("set-cookie", ""))
+        self.assertEqual(data["user"]["email"], "demo@tally.example")
+        self.assertIn("tally_session", res.headers.get("set-cookie", ""))
 
     def test_login_invalid_credentials(self):
         payload = {
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "wrongpassword"
         }
         res = self.client.post("/api/auth/login", json=payload)
@@ -72,7 +72,7 @@ class AuthApiTests(unittest.TestCase):
 
         # 2. Login
         login_res = unauth_client.post("/api/auth/login", json={
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "password123"
         })
         self.assertEqual(login_res.status_code, 200)
@@ -150,22 +150,22 @@ class AuthApiTests(unittest.TestCase):
     def test_update_profile_name(self):
         client = TestClient(app)
         client.post("/api/auth/login", json={
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "password123"
         })
-        res = client.patch("/api/auth/profile", json={"name": "SubSlayer Master"})
+        res = client.patch("/api/auth/profile", json={"name": "Tally Master"})
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["user"]["name"], "SubSlayer Master")
+        self.assertEqual(data["user"]["name"], "Tally Master")
 
         # Verify /me reflects updated name
         me_res = client.get("/api/auth/me")
-        self.assertEqual(me_res.json()["user"]["name"], "SubSlayer Master")
+        self.assertEqual(me_res.json()["user"]["name"], "Tally Master")
 
     def test_change_password_success_and_login(self):
         client = TestClient(app)
         login_res = client.post("/api/auth/login", json={
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "password123"
         })
         self.assertEqual(login_res.status_code, 200)
@@ -181,14 +181,14 @@ class AuthApiTests(unittest.TestCase):
         # 2. Old password fails
         fresh_client = TestClient(app)
         fail_login = fresh_client.post("/api/auth/login", json={
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "password123"
         })
         self.assertEqual(fail_login.status_code, 401)
 
         # 3. New password succeeds
         ok_login = fresh_client.post("/api/auth/login", json={
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "newSecretPassword456"
         })
         self.assertEqual(ok_login.status_code, 200)
@@ -197,7 +197,7 @@ class AuthApiTests(unittest.TestCase):
         # Obtain session_id
         client = TestClient(app)
         login_res = client.post("/api/auth/login", json={
-            "email": "demo@subslayer.ai",
+            "email": "demo@tally.example",
             "password": "password123"
         })
         session_id = login_res.json().get("sessionId")
@@ -208,14 +208,14 @@ class AuthApiTests(unittest.TestCase):
         res_bearer = bearer_client.get("/api/auth/me", headers={"Authorization": f"Bearer {session_id}"})
         self.assertEqual(res_bearer.status_code, 200)
         self.assertTrue(res_bearer.json()["authenticated"])
-        self.assertEqual(res_bearer.json()["user"]["email"], "demo@subslayer.ai")
+        self.assertEqual(res_bearer.json()["user"]["email"], "demo@tally.example")
 
         # Fresh client without cookies using X-Session-ID header
         header_client = TestClient(app)
         res_header = header_client.get("/api/auth/me", headers={"X-Session-ID": session_id})
         self.assertEqual(res_header.status_code, 200)
         self.assertTrue(res_header.json()["authenticated"])
-        self.assertEqual(res_header.json()["user"]["email"], "demo@subslayer.ai")
+        self.assertEqual(res_header.json()["user"]["email"], "demo@tally.example")
 
 
 if __name__ == "__main__":

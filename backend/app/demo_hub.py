@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from app.demo_common import PROVIDERS, require_token, token_headers
 
-app = FastAPI(title="SubSlayer distributed demo hub", description="Demo provider APIs and subscription analysis")
+app = FastAPI(title="Tally distributed demo hub", description="Demo provider APIs and subscription analysis")
 
 
 def provider_url(name: str) -> str:
@@ -95,8 +95,8 @@ def analyze(request: AnalyzeRequest, authorization: str | None = Header(default=
         provider_name = request.provider.title()
         risk = 85 if monthly_dollars >= 40 else 65 if monthly_dollars >= 15 else 45
         reason = (
-            f"{provider_name} billed at ${monthly_dollars:.2f}/mo exhibits vampire-drain characteristics; "
-            f"cancelling will save ${monthly_dollars * 12:.2f}/year."
+            f"{provider_name} billed at ${monthly_dollars:.2f}/mo is a recurring cost. "
+            f"A cancellation could save ${monthly_dollars * 12:.2f}/year."
         )
         content = json.dumps({
             "risk_score": risk,

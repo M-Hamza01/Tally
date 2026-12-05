@@ -1,17 +1,15 @@
 import { Button } from "../ui/Button"
-import { SubSlayerLogo } from "./SubSlayerLogo"
+import TallyLogo from "./TallyLogo"
 
 export interface BrandProps {
-  light?: boolean
   onClick?: () => void
-  showBadge?: boolean
 }
 
-export function Brand({ light = false, onClick, showBadge = false }: BrandProps) {
+export function Brand({ onClick }: BrandProps) {
   return (
     <Button
       variant="ghost"
-      className={`brand ${light ? "brand-light" : ""}`}
+      className="brand"
       onClick={onClick}
       aria-label="Tally home"
       style={{
@@ -20,19 +18,19 @@ export function Brand({ light = false, onClick, showBadge = false }: BrandProps)
         gap: "10px",
         padding: "4px 8px",
         textDecoration: "none",
-        fontFamily: "var(--font-display)",
+        fontFamily: "var(--font-sans)",
       }}
     >
-      <SubSlayerLogo size={32} glow={!light} />
+      <TallyLogo size={28} />
       <span
         className="brand-text"
         style={{
           display: "inline-flex",
           alignItems: "baseline",
           fontSize: "22px",
-          fontWeight: 800,
-          letterSpacing: "-0.8px",
-          color: light ? "#ffffff" : "var(--color-ink)",
+          fontWeight: 750,
+          letterSpacing: "-.065em",
+          color: "var(--color-ink)",
         }}
       >
         <span>Tally</span>

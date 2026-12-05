@@ -1,24 +1,22 @@
 import { useState, useRef, useEffect } from "react"
-import { Bell, ChevronDown, ChevronRight, Menu } from "lucide-react"
-import type { DashboardSection, Page, User } from "../../types"
+import { Bell, ChevronDown, ChevronRight, LogOut, Menu } from "lucide-react"
+import type { DashboardSection, Page } from "../../types"
 import { Button } from "../ui/Button"
 import { SpotifyLogo, AdobeLogo } from "../common/PlatformLogos"
 
 export interface DashboardHeaderProps {
-  name: string
-  user?: User | null
   section: DashboardSection
   onToggleSidebar: () => void
   onOpenRenewals: () => void
+  onLogout: () => void
   onNavigate?: (p: Page) => void
 }
 
 export function DashboardHeader({
-  name,
-  user,
   section,
   onToggleSidebar,
   onOpenRenewals,
+  onLogout,
   onNavigate,
 }: DashboardHeaderProps) {
   const [sandboxMenuOpen, setSandboxMenuOpen] = useState(false)
@@ -63,9 +61,9 @@ export function DashboardHeader({
               fontWeight: 650,
               padding: "6px 12px",
               borderRadius: "20px",
-              background: "#f7f1f8",
-              borderColor: "#e3d3e6",
-              color: "#5b3c5e",
+              background: "var(--pale)",
+              borderColor: "var(--color-brand-line)",
+              color: "var(--accent)",
             }}
           >
             <span
@@ -88,8 +86,8 @@ export function DashboardHeader({
                 top: "calc(100% + 8px)",
                 right: 0,
                 width: "260px",
-                background: "#ffffff",
-                border: "1px solid #e8e4e6",
+                background: "var(--surface)",
+                border: "1px solid var(--border)",
                 borderRadius: "12px",
                 boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
                 padding: "8px",
@@ -103,7 +101,7 @@ export function DashboardHeader({
                   padding: "6px 10px",
                   fontSize: "11px",
                   fontWeight: 750,
-                  color: "#817a83",
+                  color: "var(--color-muted)",
                   letterSpacing: "0.5px",
                 }}
               >
@@ -126,15 +124,15 @@ export function DashboardHeader({
                   cursor: "pointer",
                   width: "100%",
                 }}
-                onMouseOver={(e) => (e.currentTarget.style.background = "#f9f6fa")}
+                onMouseOver={(e) => (e.currentTarget.style.background = "var(--color-paper)")}
                 onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
               >
                 <SpotifyLogo size={20} />
                 <div>
-                  <strong style={{ fontSize: "13px", display: "block", color: "#19141c" }}>
+                  <strong style={{ fontSize: "13px", display: "block", color: "var(--color-ink)" }}>
                     Spotify Portal
                   </strong>
-                  <span style={{ fontSize: "11.5px", color: "#817a83" }}>
+                  <span style={{ fontSize: "11.5px", color: "var(--color-muted)" }}>
                     Test Card Shield Interception
                   </span>
                 </div>
@@ -157,21 +155,21 @@ export function DashboardHeader({
                   cursor: "pointer",
                   width: "100%",
                 }}
-                onMouseOver={(e) => (e.currentTarget.style.background = "#f9f6fa")}
+                onMouseOver={(e) => (e.currentTarget.style.background = "var(--color-paper)")}
                 onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
               >
                 <AdobeLogo size={20} />
                 <div>
-                  <strong style={{ fontSize: "13px", display: "block", color: "#19141c" }}>
+                  <strong style={{ fontSize: "13px", display: "block", color: "var(--color-ink)" }}>
                     Adobe CC Portal
                   </strong>
-                  <span style={{ fontSize: "11.5px", color: "#817a83" }}>
+                  <span style={{ fontSize: "11.5px", color: "var(--color-muted)" }}>
                     4-Step Dark Pattern Maze
                   </span>
                 </div>
               </button>
 
-              <div style={{ height: "1px", background: "#f0ebf2", margin: "4px 0" }} />
+              <div style={{ height: "1px", background: "var(--color-wash)", margin: "4px 0" }} />
 
               <button
                 onClick={() => {
@@ -185,7 +183,7 @@ export function DashboardHeader({
                   padding: "8px 10px",
                   borderRadius: "8px",
                   border: "none",
-                  background: "#f5eef7",
+                  background: "var(--pale)",
                   textAlign: "left",
                   cursor: "pointer",
                   width: "100%",
@@ -193,10 +191,10 @@ export function DashboardHeader({
               >
                 <span style={{ fontSize: "15px" }}>◫</span>
                 <div>
-                  <strong style={{ fontSize: "13px", display: "block", color: "#5b3c5e" }}>
+                  <strong style={{ fontSize: "13px", display: "block", color: "var(--accent)" }}>
                     Side-by-Side Split View
                   </strong>
-                  <span style={{ fontSize: "11.5px", color: "#7a5c7d" }}>
+                  <span style={{ fontSize: "11.5px", color: "var(--color-muted)" }}>
                     Tally + Provider Live
                   </span>
                 </div>
@@ -213,40 +211,9 @@ export function DashboardHeader({
           <Bell size={19} />
         </Button>
 
-        {user?.avatar ? (
-          <img
-            src={user.avatar}
-            alt={name}
-            referrerPolicy="no-referrer"
-            title={`${name} (${user.email || ""})`}
-            style={{
-              width: "32px",
-              height: "32px",
-              borderRadius: "50%",
-              objectFit: "cover",
-              border: "1.5px solid #d4c4d9",
-              display: "block",
-            }}
-          />
-        ) : (
-          <div
-            title={name}
-            style={{
-              width: "32px",
-              height: "32px",
-              borderRadius: "50%",
-              background: "linear-gradient(135deg, #704b73 0%, #4a2d4e 100%)",
-              color: "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "13px",
-              fontWeight: 750,
-            }}
-          >
-            {name ? name.charAt(0).toUpperCase() : "U"}
-          </div>
-        )}
+        <Button variant="ghost" aria-label="Sign out" title="Sign out" onClick={onLogout}>
+          <LogOut size={19} />
+        </Button>
       </div>
     </header>
   )

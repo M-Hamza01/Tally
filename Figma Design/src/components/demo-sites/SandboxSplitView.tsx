@@ -8,21 +8,18 @@ import {
 import type { Page, Subscription } from "../../types"
 import { SpotifyDemoPortal } from "./SpotifyDemoPortal"
 import { AdobeDemoPortal } from "./AdobeDemoPortal"
-import { startCancellationAgentApi } from "../../services/api"
+import { seedSubscriptions } from "../../data/seedData"
 import { SpotifyLogo, AdobeLogo } from "../common/PlatformLogos"
 import { Brand } from "../common/Brand"
 
 export interface SandboxSplitViewProps {
   onNavigate: (page: Page) => void
-  subscriptions: Subscription[]
-  setSubscriptions: (subs: Subscription[]) => void
 }
 
 export function SandboxSplitView({
   onNavigate,
-  subscriptions,
-  setSubscriptions,
 }: SandboxSplitViewProps) {
+  const [subscriptions, setSubscriptions] = useState(seedSubscriptions)
   const [activeProvider, setActiveProvider] = useState<"spotify" | "adobe">("spotify")
   const [logEvents, setLogEvents] = useState<
     { id: string; time: string; msg: string; type: "sandbox" | "agent" }[]
@@ -35,7 +32,7 @@ export function SandboxSplitView({
     },
   ])
 
-  // Get current subscription & card for active provider
+  // Use sample accounts independent of the workspace
   const targetSub = subscriptions.find((s) =>
     activeProvider === "spotify"
       ? s.provider === "spotify" || s.name.toLowerCase().includes("spotify")
@@ -54,22 +51,14 @@ export function SandboxSplitView({
     ])
   }
 
-  // 1-Click Slay from Tally panel
-  async function handleSlaySubscription() {
+  function updatePracticeSubscription(subscription: Subscription) {
+    setSubscriptions((items) => items.map((item) => item.id === subscription.id ? subscription : item))
+    addLog(`Simulated cancellation completed for ${subscription.name}.`, "agent")
+  }
+
+  function handlePracticeCancellation() {
     if (!targetSub || targetSub.status === "Cancelled") return
-    addLog(`Deploying Tally agent for ${targetSub.name}...`, "agent")
-
-    // Optimistic
-    setSubscriptions(
-      subscriptions.map((s) => (s.id === targetSub.id ? { ...s, status: "Cancelled" } : s)),
-    )
-
-    try {
-      await startCancellationAgentApi(targetSub.id, activeProvider)
-      addLog(`Tally agent successfully slayed ${targetSub.name} in the sandbox.`, "agent")
-    } catch (err: any) {
-      addLog(`Agent execution completed: ${err?.message || "Task processed"}`, "agent")
-    }
+    updatePracticeSubscription({ ...targetSub, status: "Cancelled" })
   }
 
   return (
@@ -78,16 +67,16 @@ export function SandboxSplitView({
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        background: "var(--color-paper, #f8f7f8)",
-        color: "var(--color-ink, #302b32)",
+        background: "var(--color-paper)",
+        color: "var(--color-ink)",
         fontFamily: "var(--font-sans), 'DM Sans', -apple-system, sans-serif",
       }}
     >
       {/* Split View Header */}
       <header
         style={{
-          background: "#ffffff",
-          borderBottom: "1px solid var(--color-line, #e8e4e6)",
+          background: "var(--surface)",
+          borderBottom: "1px solid var(--color-line)",
           padding: "0 28px",
           height: "64px",
           display: "flex",
@@ -96,15 +85,15 @@ export function SandboxSplitView({
           flexWrap: "wrap",
           gap: "14px",
           zIndex: 50,
-          boxShadow: "0 1px 3px rgba(48, 43, 50, 0.03)",
+          boxShadow: "0 1px 3px rgba(26, 26, 24, 0.03)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <Brand onClick={() => onNavigate("app")} />
 
-          <div style={{ width: "1px", height: "20px", background: "#e8e4e6" }} />
+          <div style={{ width: "1px", height: "20px", background: "var(--border)" }} />
 
-          <span style={{ fontSize: "13px", color: "var(--color-muted, #817a83)", fontWeight: 550 }}>
+          <span style={{ fontSize: "13px", color: "var(--color-muted)", fontWeight: 550 }}>
             Side-by-Side Sandbox
           </span>
         </div>
@@ -113,10 +102,10 @@ export function SandboxSplitView({
         <div
           style={{
             display: "flex",
-            background: "#f0ebf2",
+            background: "var(--color-wash)",
             padding: "3px",
             borderRadius: "8px",
-            border: "1px solid #e8e0e9",
+            border: "1px solid var(--border)",
             gap: "4px",
           }}
         >
@@ -135,8 +124,8 @@ export function SandboxSplitView({
               fontSize: "12.5px",
               fontWeight: 600,
               cursor: "pointer",
-              background: activeProvider === "spotify" ? "var(--accent, #72556e)" : "transparent",
-              color: activeProvider === "spotify" ? "#ffffff" : "var(--color-muted, #817a83)",
+              background: activeProvider === "spotify" ? "var(--color-brand)" : "transparent",
+              color: activeProvider === "spotify" ? "var(--color-ink)" : "var(--color-muted)",
               transition: "all 0.15s",
             }}
           >
@@ -158,8 +147,8 @@ export function SandboxSplitView({
               fontSize: "12.5px",
               fontWeight: 600,
               cursor: "pointer",
-              background: activeProvider === "adobe" ? "var(--accent, #72556e)" : "transparent",
-              color: activeProvider === "adobe" ? "#ffffff" : "var(--color-muted, #817a83)",
+              background: activeProvider === "adobe" ? "var(--color-brand)" : "transparent",
+              color: activeProvider === "adobe" ? "var(--color-ink)" : "var(--color-muted)",
               transition: "all 0.15s",
             }}
           >
@@ -174,9 +163,9 @@ export function SandboxSplitView({
               onNavigate(activeProvider === "spotify" ? "demo-spotify" : "demo-adobe")
             }
             style={{
-              background: "#ffffff",
-              border: "1px solid var(--color-line, #e8e4e6)",
-              color: "var(--color-ink, #302b32)",
+              background: "var(--surface)",
+              border: "1px solid var(--color-line)",
+              color: "var(--color-ink)",
               padding: "7px 12px",
               borderRadius: "7px",
               fontSize: "12px",
@@ -193,9 +182,9 @@ export function SandboxSplitView({
           <button
             onClick={() => onNavigate("app")}
             style={{
-              background: "var(--accent, #72556e)",
+              background: "var(--color-brand)",
               border: "none",
-              color: "#fff",
+              color: "var(--color-ink)",
               padding: "7px 14px",
               borderRadius: "7px",
               fontSize: "12.5px",
@@ -205,8 +194,8 @@ export function SandboxSplitView({
               alignItems: "center",
               gap: "6px",
             }}
-            onMouseOver={(e) => (e.currentTarget.style.background = "var(--accent-dark, #5b4058)")}
-            onMouseOut={(e) => (e.currentTarget.style.background = "var(--accent, #72556e)")}
+            onMouseOver={(e) => (e.currentTarget.style.background = "var(--color-brand-hover)")}
+            onMouseOut={(e) => (e.currentTarget.style.background = "var(--color-brand)")}
           >
             <ArrowLeft size={13} /> Back to Dashboard
           </button>
@@ -225,8 +214,8 @@ export function SandboxSplitView({
         {/* Left Pane: Tally Active Defense Panel */}
         <div
           style={{
-            background: "#ffffff",
-            borderRight: "1px solid var(--color-line, #e8e4e6)",
+            background: "var(--surface)",
+            borderRight: "1px solid var(--color-line)",
             padding: "24px",
             overflowY: "auto",
             display: "flex",
@@ -238,16 +227,16 @@ export function SandboxSplitView({
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
               <span
                 style={{
-                  background: "#f7f1fa",
-                  border: "1px solid #e6daed",
-                  color: "var(--accent, #72556e)",
+                  background: "var(--pale)",
+                  border: "1px solid var(--color-brand-line)",
+                  color: "var(--accent)",
                   fontSize: "11px",
                   fontWeight: 700,
                   padding: "2px 8px",
                   borderRadius: "20px",
                 }}
               >
-                SUBSLAYER DEFENSE HUB
+                TALLY SANDBOX
               </span>
             </div>
             <h2
@@ -255,23 +244,23 @@ export function SandboxSplitView({
                 fontSize: "19px",
                 fontWeight: 750,
                 margin: "0 0 4px 0",
-                color: "var(--color-ink, #302b32)",
+                color: "var(--color-ink)",
                 fontFamily: "var(--font-display), 'Manrope', sans-serif",
               }}
             >
-              Real-Time Control Center
+              Cancellation practice
             </h2>
-            <p style={{ color: "var(--color-muted, #817a83)", fontSize: "13px", margin: 0, lineHeight: 1.5 }}>
-              Run a demo cancellation or explore the provider’s cancellation flow on the right.
+            <p style={{ color: "var(--color-muted)", fontSize: "13px", margin: 0, lineHeight: 1.5 }}>
+              Practice with sample accounts. Changes stay in the sandbox.
             </p>
           </div>
 
           {/* Autonomous Cancellation Trigger Card */}
           <div
             style={{
-              background: "#faf9f6",
+              background: "var(--color-paper)",
               borderRadius: "10px",
-              border: "1px solid var(--color-line, #e8e4e6)",
+              border: "1px solid var(--color-line)",
               padding: "18px",
             }}
           >
@@ -283,7 +272,7 @@ export function SandboxSplitView({
                 marginBottom: "12px",
               }}
             >
-              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--color-muted, #817a83)", letterSpacing: "0.5px" }}>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--color-muted)", letterSpacing: "0.5px" }}>
                 TARGET SUBSCRIPTION
               </span>
               <span
@@ -304,25 +293,25 @@ export function SandboxSplitView({
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
               {activeProvider === "spotify" ? <SpotifyLogo size={22} /> : <AdobeLogo size={22} />}
               <div>
-                <strong style={{ fontSize: "14.5px", display: "block", color: "var(--color-ink, #302b32)" }}>
+                <strong style={{ fontSize: "14.5px", display: "block", color: "var(--color-ink)" }}>
                   {targetSub?.name || (activeProvider === "spotify" ? "Spotify" : "Adobe CC")}
                 </strong>
-                <span style={{ fontSize: "12px", color: "var(--color-muted, #817a83)" }}>
+                <span style={{ fontSize: "12px", color: "var(--color-muted)" }}>
                   ${targetSub?.price || (activeProvider === "spotify" ? 10.99 : 59.99)}/mo
                 </span>
               </div>
             </div>
 
             <button
-              onClick={handleSlaySubscription}
+              onClick={handlePracticeCancellation}
               disabled={targetSub?.status === "Cancelled"}
               style={{
                 width: "100%",
                 background:
                   targetSub?.status === "Cancelled"
-                    ? "#e8e4e6"
-                    : "var(--accent, #72556e)",
-                color: targetSub?.status === "Cancelled" ? "#817a83" : "#ffffff",
+                    ? "var(--border)"
+                    : "var(--color-brand)",
+                color: targetSub?.status === "Cancelled" ? "var(--color-muted)" : "var(--color-ink)",
                 border: "none",
                 padding: "10px 14px",
                 borderRadius: "7px",
@@ -336,18 +325,18 @@ export function SandboxSplitView({
               }}
               onMouseOver={(e) => {
                 if (targetSub?.status !== "Cancelled") {
-                  e.currentTarget.style.background = "var(--accent-dark, #5b4058)"
+                  e.currentTarget.style.background = "var(--color-brand-hover)"
                 }
               }}
               onMouseOut={(e) => {
                 if (targetSub?.status !== "Cancelled") {
-                  e.currentTarget.style.background = "var(--accent, #72556e)"
+                  e.currentTarget.style.background = "var(--color-brand)"
                 }
               }}
             >
               <Sparkles size={14} />
               {targetSub?.status === "Cancelled"
-                ? "Subscription Already Slayed"
+                ? "Practice run complete"
                 : `⚡ Auto-Cancel ${targetSub?.name || "Service"}`}
             </button>
           </div>
@@ -355,14 +344,14 @@ export function SandboxSplitView({
           {/* Real-Time Sandbox Activity Log */}
           <div
             style={{
-              background: "#faf9f6",
+              background: "var(--color-paper)",
               borderRadius: "10px",
-              border: "1px solid var(--color-line, #e8e4e6)",
+              border: "1px solid var(--color-line)",
               padding: "16px",
               flex: 1,
             }}
           >
-            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--color-muted, #817a83)", display: "block", marginBottom: "10px", letterSpacing: "0.5px" }}>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--color-muted)", display: "block", marginBottom: "10px", letterSpacing: "0.5px" }}>
               REAL-TIME EVENT STREAM
             </span>
 
@@ -371,21 +360,21 @@ export function SandboxSplitView({
                 <div
                   key={e.id}
                   style={{
-                    background: "#ffffff",
+                    background: "var(--surface)",
                     padding: "8px 12px",
                     borderRadius: "6px",
                     fontSize: "12px",
-                    border: "1px solid #e8e4e6",
+                    border: "1px solid var(--border)",
                     borderLeft: `3px solid ${
-                      e.type === "agent" ? "#72556e" : "#3b82f6"
+                      e.type === "agent" ? "var(--accent)" : "#3b82f6"
                     }`,
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", color: "#817a83", fontSize: "10.5px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "var(--color-muted)", fontSize: "10.5px" }}>
                     <span style={{ fontWeight: 650 }}>{e.type.toUpperCase()}</span>
                     <span>{e.time}</span>
                   </div>
-                  <span style={{ color: "var(--color-ink, #302b32)", display: "block", marginTop: "2px" }}>
+                  <span style={{ color: "var(--color-ink)", display: "block", marginTop: "2px" }}>
                     {e.msg}
                   </span>
                 </div>
@@ -406,8 +395,8 @@ export function SandboxSplitView({
           {/* Mini Browser Bar */}
           <div
             style={{
-              background: "#fcfbfa",
-              borderBottom: "1px solid var(--color-line, #e8e4e6)",
+              background: "var(--surface)",
+              borderBottom: "1px solid var(--color-line)",
               padding: "8px 16px",
               display: "flex",
               alignItems: "center",
@@ -424,19 +413,19 @@ export function SandboxSplitView({
             <div
               style={{
                 flex: 1,
-                background: "#f3eff5",
-                border: "1px solid #e8e0e9",
+                background: "var(--color-paper)",
+                border: "1px solid var(--border)",
                 borderRadius: "6px",
                 padding: "4px 12px",
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
                 fontSize: "11.5px",
-                color: "#302b32",
+                color: "var(--color-ink)",
                 fontWeight: 550,
               }}
             >
-              <Lock size={11} color="var(--accent, #72556e)" />
+              <Lock size={11} color="var(--accent)" />
               <span>
                 {activeProvider === "spotify"
                   ? "https://accounts.spotify.com/en/account/overview"
@@ -450,20 +439,14 @@ export function SandboxSplitView({
               embedded={true}
               onNavigate={onNavigate}
               currentSubscription={targetSub}
-              onSubscriptionUpdated={(sub) => {
-                setSubscriptions(subscriptions.map((s) => (s.id === sub.id ? sub : s)))
-                addLog(`Spotify manual cancellation confirmed: switches to Free tier.`, "agent")
-              }}
+              onSubscriptionUpdated={updatePracticeSubscription}
             />
           ) : (
             <AdobeDemoPortal
               embedded={true}
               onNavigate={onNavigate}
               currentSubscription={targetSub}
-              onSubscriptionUpdated={(sub) => {
-                setSubscriptions(subscriptions.map((s) => (s.id === sub.id ? sub : s)))
-                addLog(`Adobe demo cancellation completed.`, "agent")
-              }}
+              onSubscriptionUpdated={updatePracticeSubscription}
             />
           )}
         </div>

@@ -1,271 +1,84 @@
-import { useState } from "react"
-import { ArrowUpRight, LayoutDashboard, LogOut } from "lucide-react"
+import { useEffect, useRef } from "react"
+import { ArrowUpRight, ChevronDown, LayoutDashboard, LogOut } from "lucide-react"
 import type { Page, User } from "../../types"
-import { Brand } from "../common/Brand"
-import { Button } from "../ui/Button"
+import TallyLogo from "../common/TallyLogo"
 
-export interface LandingHeaderProps {
-  navigate: (p: Page) => void
+interface LandingHeaderProps {
+  navigate: (page: Page) => void
   currentUser?: User | null
   onLogout?: () => void
 }
 
-export function LandingHeader({
-  navigate,
-  currentUser,
-  onLogout,
-}: LandingHeaderProps) {
-  const [dropdownOpen, setDropdownOpen] = useState(false)
+export default function LandingHeader({ navigate, currentUser, onLogout }: LandingHeaderProps) {
+  const account = useRef<HTMLDetailsElement>(null)
+
+  useEffect(() => {
+    if (!currentUser) return
+
+    function closeOutside(event: PointerEvent) {
+      if (account.current?.open && event.target instanceof Node && !account.current.contains(event.target)) {
+        account.current.open = false
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOutside)
+    return () => document.removeEventListener("pointerdown", closeOutside)
+  }, [currentUser])
 
   return (
-    <header className="site-header">
-      <Brand onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
-      <div className="nav-actions">
+    <header className="tally-landing-nav tally-landing-frame" id="top">
+      <a className="tally-landing-wordmark" href="#top" aria-label="Tally home">
+        <TallyLogo size={28} />
+        Tally
+      </a>
+      <nav className="tally-landing-nav-links" aria-label="Explore Tally">
+        <a href="#workflow">How it works</a>
+        <button type="button" onClick={() => navigate("sandbox")}>Sandbox</button>
+        <a href="#questions">FAQ</a>
+      </nav>
+      <div className="tally-landing-nav-actions">
         {currentUser ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", position: "relative" }}>
-            <Button
-              variant="ghost"
-              onClick={() => navigate("app")}
-              style={{ fontWeight: 700, fontSize: "14px", color: "var(--color-ink)" }}
+          <>
+            <button className="tally-landing-nav-cta" type="button" onClick={() => navigate("app")}>
+              Dashboard <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
+            <details
+              className="tally-landing-account"
+              ref={account}
+              onKeyDown={(event) => {
+                if (event.key !== "Escape" || !event.currentTarget.open) return
+                event.currentTarget.open = false
+                event.currentTarget.querySelector("summary")?.focus()
+              }}
             >
-              Dashboard
-            </Button>
-            <div style={{ position: "relative" }}>
-              <button
-                type="button"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                title={`Signed in as ${currentUser.name} (${currentUser.email})`}
-                aria-label="User account menu"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "4px 10px 4px 4px",
-                  background: "rgba(255, 255, 255, 0.85)",
-                  border: "1.5px solid #dfd3e3",
-                  borderRadius: "24px",
-                  cursor: "pointer",
-                  boxShadow: "0 2px 6px rgba(0,0,0,0.06)",
-                  transition: "all 0.15s ease",
-                }}
-              >
+              <summary aria-label="Account menu">
                 {currentUser.avatar ? (
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    referrerPolicy="no-referrer"
-                    style={{
-                      width: "30px",
-                      height: "30px",
-                      borderRadius: "50%",
-                      objectFit: "cover",
-                      border: "1.5px solid #c9b4d0",
-                      display: "block",
-                    }}
-                  />
+                  <img src={currentUser.avatar} alt="" referrerPolicy="no-referrer" />
                 ) : (
-                  <div
-                    style={{
-                      width: "30px",
-                      height: "30px",
-                      borderRadius: "50%",
-                      background: "linear-gradient(135deg, #704b73 0%, #4a2d4e 100%)",
-                      color: "#ffffff",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "13px",
-                      fontWeight: 750,
-                    }}
-                  >
-                    {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
-                  </div>
+                  <span>{currentUser.name.charAt(0).toUpperCase() || "U"}</span>
                 )}
-                <span
-                  style={{
-                    fontSize: "13.5px",
-                    fontWeight: 650,
-                    color: "var(--color-ink)",
-                    maxWidth: "120px",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  {currentUser.name}
-                </span>
-              </button>
-
-              {dropdownOpen && (
-                <>
-                  <div
-                    style={{ position: "fixed", inset: 0, zIndex: 998 }}
-                    onClick={() => setDropdownOpen(false)}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      right: 0,
-                      top: "calc(100% + 8px)",
-                      background: "#ffffff",
-                      border: "1px solid #ebddee",
-                      borderRadius: "12px",
-                      boxShadow: "0 10px 28px rgba(35, 20, 40, 0.14)",
-                      padding: "8px",
-                      minWidth: "210px",
-                      zIndex: 999,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
-                    }}
-                  >
-                    <div style={{ padding: "8px 10px 10px", borderBottom: "1px solid #f2e9f3" }}>
-                      <p style={{ margin: 0, fontSize: "13.5px", fontWeight: 750, color: "var(--color-ink)" }}>
-                        {currentUser.name}
-                      </p>
-                      <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#7a6e80" }}>
-                        {currentUser.email}
-                      </p>
-                      {currentUser.provider === "google" && (
-                        <span
-                          style={{
-                            display: "inline-block",
-                            marginTop: "6px",
-                            fontSize: "10.5px",
-                            fontWeight: 700,
-                            padding: "2px 8px",
-                            borderRadius: "12px",
-                            background: "#e8f0fe",
-                            color: "#1a73e8",
-                          }}
-                        >
-                          Google Account
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDropdownOpen(false)
-                        navigate("app")
-                      }}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        padding: "8px 10px",
-                        background: "transparent",
-                        border: "none",
-                        borderRadius: "8px",
-                        fontSize: "13px",
-                        fontWeight: 600,
-                        color: "var(--color-ink)",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        transition: "background 0.12s",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "#f7f1f9")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                    >
-                      <LayoutDashboard size={15} /> Open Dashboard
-                    </button>
-                    {onLogout && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false)
-                          onLogout()
-                        }}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          padding: "8px 10px",
-                          background: "transparent",
-                          border: "none",
-                          borderRadius: "8px",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                          color: "#dc2626",
-                          cursor: "pointer",
-                          textAlign: "left",
-                          transition: "background 0.12s",
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = "#fee2e2")}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                      >
-                        <LogOut size={15} /> Sign Out
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-            <Button
-              variant="secondary"
-              onClick={() => navigate("sandbox")}
-              style={{
-                fontSize: "13px",
-                fontWeight: 650,
-                borderRadius: "20px",
-                padding: "8px 14px",
-                background: "rgba(112, 75, 115, 0.08)",
-                borderColor: "#d8cbdc",
-                color: "#5b3c5e",
-                gap: "6px",
-              }}
-            >
-              <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "50%",
-                  background: "#10b981",
-                  display: "inline-block",
-                }}
-              />
-              Live Sandboxes
-            </Button>
-            <Button onClick={() => navigate("app")} style={{ marginLeft: "4px" }}>
-              Launch App <ArrowUpRight size={16} />
-            </Button>
-          </div>
+                <ChevronDown size={14} aria-hidden="true" />
+              </summary>
+              <div className="tally-landing-account-panel">
+                <strong>{currentUser.name}</strong>
+                <p>{currentUser.email}</p>
+                <button type="button" onClick={() => navigate("app")}>
+                  <LayoutDashboard size={16} aria-hidden="true" /> Open dashboard
+                </button>
+                {onLogout && <button type="button" onClick={onLogout}>
+                  <LogOut size={16} aria-hidden="true" /> Sign out
+                </button>}
+              </div>
+            </details>
+          </>
         ) : (
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <Button
-              variant="secondary"
-              onClick={() => navigate("sandbox")}
-              style={{
-                fontSize: "13px",
-                fontWeight: 650,
-                borderRadius: "20px",
-                padding: "8px 14px",
-                background: "rgba(112, 75, 115, 0.08)",
-                borderColor: "#d8cbdc",
-                color: "#5b3c5e",
-                gap: "6px",
-              }}
-            >
-              <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "50%",
-                  background: "#10b981",
-                  display: "inline-block",
-                }}
-              />
-              Live Sandboxes
-            </Button>
-            <Button variant="ghost" onClick={() => navigate("login")}>
-              Log in
-            </Button>
-            <Button onClick={() => navigate("signup")}>
-              Launch App <ArrowUpRight size={16} />
-            </Button>
-          </div>
+          <>
+            <button className="tally-landing-login" type="button" onClick={() => navigate("login")}>Log in</button>
+            <button className="tally-landing-nav-cta" type="button" onClick={() => navigate("signup")}>
+              Sign up <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
+          </>
         )}
-
       </div>
     </header>
   )

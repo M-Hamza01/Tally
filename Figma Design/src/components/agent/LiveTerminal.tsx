@@ -14,14 +14,14 @@ export function LiveTerminal({ logs }: LiveTerminalProps) {
   return (
     <div
       style={{
-        background: "#1e1722",
-        color: "#e8dfea",
+        background: "#242421",
+        color: "#e9e8e2",
         borderRadius: "8px",
         padding: "14px",
         fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
         fontSize: "11px",
         marginTop: "14px",
-        border: "1px solid #3d2f44",
+        border: "1px solid #44443d",
         boxShadow: "inset 0 2px 6px rgba(0,0,0,0.3)",
       }}
     >
@@ -30,14 +30,14 @@ export function LiveTerminal({ logs }: LiveTerminalProps) {
           display: "flex",
           alignItems: "center",
           gap: "8px",
-          borderBottom: "1px solid #332639",
+          borderBottom: "1px solid #44443d",
           paddingBottom: "8px",
           marginBottom: "10px",
-          color: "#b09db5",
+          color: "#c1c0b5",
           fontSize: "10px",
         }}
       >
-        <Terminal size={13} color="#c9a8d4" />
+        <Terminal size={13} color="var(--color-brand)" />
         <span>Demo provider activity</span>
         <span
           style={{
@@ -72,7 +72,7 @@ export function LiveTerminal({ logs }: LiveTerminalProps) {
       >
         {logs.map((log, idx) => (
           <div key={idx} style={{ lineHeight: 1.5, display: "flex", gap: "8px" }}>
-            <span style={{ color: "#796683", flexShrink: 0 }}>[{log.timestamp}]</span>
+            <span style={{ color: "#a6a598", flexShrink: 0 }}>[{log.timestamp}]</span>
             <span
               style={{
                 color:
@@ -81,8 +81,8 @@ export function LiveTerminal({ logs }: LiveTerminalProps) {
                     : log.type === "success"
                       ? "#6ee7b7"
                       : log.type === "action"
-                        ? "#c084fc"
-                        : "#e8dfea",
+                        ? "var(--color-brand-hover)"
+                        : "#e9e8e2",
               }}
             >
               {log.message}

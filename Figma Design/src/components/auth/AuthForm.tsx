@@ -34,7 +34,7 @@ export function AuthForm({ mode, navigate, onLogin }: AuthFormProps) {
         ← Back to home
       </Button>
       <div className="auth-form-wrap">
-        <span className="eyebrow">ENTER SUBSLAYER AI</span>
+        <span className="eyebrow">ENTER TALLY</span>
         <h2>{mode === "signup" ? "Create your workspace." : "Welcome back."}</h2>
         <p>
           {mode === "signup"
@@ -43,7 +43,7 @@ export function AuthForm({ mode, navigate, onLogin }: AuthFormProps) {
         </p>
         <div className="demo-banner">
           <Sparkles size={17} />
-          <span>Demo mode · No credit card or real password stored.</span>
+          <span>Use sample data to explore the demo.</span>
         </div>
         <form onSubmit={submit}>
           {mode === "signup" && (

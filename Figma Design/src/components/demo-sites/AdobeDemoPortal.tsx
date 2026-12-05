@@ -9,10 +9,6 @@ import {
 
 import type { Page, Subscription } from "../../types"
 import {
-  startCancellationAgentApi,
-  updateSubscriptionApi,
-} from "../../services/api"
-import {
   AdobeLogo,
   AdobeCreativeCloudLogo,
   PhotoshopIcon,
@@ -55,7 +51,7 @@ export function AdobeDemoPortal({
   const [showAgentOverlay, setShowAgentOverlay] = useState(false)
 
   const agentStepMessages = [
-    "Connecting to Adobe Account Gateway...",
+    "Opening the sample Adobe account...",
     "Bypassing retention discount traps & asset loss hurdles...",
     "Reviewing the simulated early termination fee...",
     "Simulated Creative Cloud cancellation complete.",
@@ -84,15 +80,7 @@ export function AdobeDemoPortal({
     await new Promise((r) => setTimeout(r, 750))
     setAgentStep(3)
 
-    // Step 3: Send demo cancellation request
-    const subId = currentSubscription?.id || "sub_01"
-    try {
-      await startCancellationAgentApi(subId, "adobe")
-    } catch {
-      // Backend simulation fallback
-    }
-
-    // Step 4: Verification
+    // Complete the scripted practice run
     await new Promise((r) => setTimeout(r, 700))
     setAgentStep(4)
     setSubStatus("Cancelled")
@@ -103,16 +91,13 @@ export function AdobeDemoPortal({
         status: "Cancelled",
       }
       onSubscriptionUpdated?.(updatedSub)
-      try {
-        await updateSubscriptionApi(currentSubscription.id, { status: "Cancelled" })
-      } catch {}
     }
 
     setIsAgentRunning(false)
   }
 
   // Complete manual cancellation through dark pattern gauntlet
-  async function handleManualGauntletConfirm() {
+  function handleManualGauntletConfirm() {
     setShowMazeModal(false)
     setSubStatus("Cancelled")
 
@@ -122,9 +107,6 @@ export function AdobeDemoPortal({
         status: "Cancelled",
       }
       onSubscriptionUpdated?.(updatedSub)
-      try {
-        await updateSubscriptionApi(currentSubscription.id, { status: "Cancelled" })
-      } catch {}
     }
   }
 
@@ -250,7 +232,7 @@ export function AdobeDemoPortal({
           </p>
         </div>
 
-        {/* Slay Announcement Banner */}
+        {/* Practice outcome */}
         {subStatus === "Cancelled" && (
           <div
             style={{
@@ -593,8 +575,8 @@ export function AdobeDemoPortal({
             {/* Cancellation Demo Shortcut */}
             <div
               style={{
-                background: "#f7f1fa",
-                border: "1.5px dashed var(--accent, #72556e)",
+                background: "var(--pale)",
+                border: "1.5px dashed var(--color-brand-line)",
                 borderRadius: "8px",
                 padding: "12px 16px",
                 marginBottom: "20px",
@@ -605,16 +587,16 @@ export function AdobeDemoPortal({
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12.5px" }}>
-                <Sparkles size={16} color="var(--accent, #72556e)" />
-                <span style={{ color: "var(--color-ink, #302b32)" }}>
+                <Sparkles size={16} color="var(--accent)" />
+                <span style={{ color: "var(--color-ink)" }}>
                   Watch Tally run through this cancellation scenario.
                 </span>
               </div>
               <button
                 onClick={handleRunAIAgent}
                 style={{
-                  background: "var(--accent, #72556e)",
-                  color: "#ffffff",
+                  background: "var(--color-brand)",
+                  color: "var(--color-ink)",
                   border: "none",
                   padding: "7px 14px",
                   borderRadius: "7px",
@@ -624,8 +606,8 @@ export function AdobeDemoPortal({
                   whiteSpace: "nowrap",
                   transition: "background 0.15s",
                 }}
-                onMouseOver={(e) => (e.currentTarget.style.background = "var(--accent-dark, #5b4058)")}
-                onMouseOut={(e) => (e.currentTarget.style.background = "var(--accent, #72556e)")}
+                onMouseOver={(e) => (e.currentTarget.style.background = "var(--color-brand-hover)")}
+                onMouseOut={(e) => (e.currentTarget.style.background = "var(--color-brand)")}
               >
                 Run demo cancellation
               </button>

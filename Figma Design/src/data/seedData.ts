@@ -1,5 +1,14 @@
 import type { Subscription } from "../types"
 
+function renewalIn(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
 export const seedSubscriptions: Subscription[] = [
   {
     id: "1",
@@ -7,7 +16,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Entertainment",
     price: 15.49,
     cycle: "Monthly",
-    renewal: "2026-06-24",
+    renewal: renewalIn(3),
     status: "Active",
     mark: "N",
     tone: "netflix",
@@ -19,7 +28,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Entertainment",
     price: 10.99,
     cycle: "Monthly",
-    renewal: "2026-06-26",
+    renewal: renewalIn(5),
     status: "Active",
     mark: "S",
     tone: "spotify",
@@ -31,7 +40,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Productivity",
     price: 59.99,
     cycle: "Monthly",
-    renewal: "2026-06-28",
+    renewal: renewalIn(7),
     status: "Active",
     mark: "A",
     tone: "adobe",
@@ -43,7 +52,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Productivity",
     price: 10.0,
     cycle: "Monthly",
-    renewal: "2026-07-02",
+    renewal: renewalIn(11),
     status: "Active",
     mark: "N",
     tone: "notion",
@@ -55,7 +64,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Storage",
     price: 9.99,
     cycle: "Monthly",
-    renewal: "2026-07-05",
+    renewal: renewalIn(14),
     status: "Active",
     mark: "☁",
     tone: "icloud",
@@ -67,7 +76,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Productivity",
     price: 144.0,
     cycle: "Yearly",
-    renewal: "2026-07-12",
+    renewal: renewalIn(21),
     status: "Active",
     mark: "F",
     tone: "figma",
@@ -79,7 +88,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Productivity",
     price: 20.0,
     cycle: "Monthly",
-    renewal: "2026-07-15",
+    renewal: renewalIn(24),
     status: "Active",
     mark: "C",
     tone: "chatgpt",
@@ -91,7 +100,7 @@ export const seedSubscriptions: Subscription[] = [
     category: "Entertainment",
     price: 13.99,
     cycle: "Monthly",
-    renewal: "2026-07-19",
+    renewal: renewalIn(28),
     status: "Active",
     mark: "Y",
     tone: "youtube",
@@ -102,14 +111,14 @@ export const seedSubscriptions: Subscription[] = [
 export const landingFaqs: [string, string][] = [
   [
     "How does the cancellation demo work?",
-    "Choose a demo subscription to send a simulated provider request. Tally shows the reported outcome and the provider reference when available.",
+    "Choose a demo subscription to simulate a cancellation and see its status. The outcome is saved in this browser.",
   ],
   [
-    "Do you store or ask for my real bank passwords?",
-    "Never. Our planned production architecture relies on standard bank read-only APIs or local browser session cookies. You maintain full control, and every automated action requires your explicit permission.",
+    "Do I need to connect a bank account?",
+    "You can use the workspace and sandbox with sample data.",
   ],
   [
-    "Can I try this demo right now without connecting an account?",
-    "Yes! You can explore the full demo workspace, add and edit subscriptions, and watch the cancellation simulation in real time.",
+    "How do I open the sample workspace?",
+    "Choose Log in, then Explore with sample data to try editing subscriptions and reviewing renewals.",
   ],
 ]

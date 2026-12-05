@@ -5,8 +5,9 @@ import {
   getSubscriptionsApi,
   type AiAnalysisResult,
 } from "../../services/api"
-import type { AgentCompletedEvent, DashboardSection, Page, Subscription, User } from "../../types"
-import { monthly } from "../../utils/formatters"
+import { seedSubscriptions } from "../../data/seedData"
+import type { AgentCompletedEvent, DashboardSection, Page, Subscription } from "../../types"
+import { annualSavings, monthly } from "../../utils/formatters"
 import AgentExecutionModal from "../agent/AgentExecutionModal"
 import { Toast } from "../common/Toast"
 import { Button } from "../ui/Button"
@@ -16,7 +17,6 @@ import { ControlCard } from "./ControlCard"
 import { DashboardHeader } from "./DashboardHeader"
 import { InsightBanner } from "./InsightBanner"
 import { RenewalsDialog } from "./RenewalsDialog"
-import { SettingsDialog } from "./SettingsDialog"
 import { Sidebar } from "./Sidebar"
 import { StatGrid } from "./StatGrid"
 import { SubscriptionsTable } from "./SubscriptionsTable"
@@ -24,20 +24,16 @@ import { UpcomingRenewalsCard } from "./UpcomingRenewalsCard"
 
 export interface DashboardProps {
   name: string
-  user?: User | null
   subscriptions: Subscription[]
   setSubscriptions: Dispatch<SetStateAction<Subscription[]>>
-  onResetSeedData: () => void
   logout: () => void
   onNavigate?: (p: Page) => void
 }
 
 export function Dashboard({
   name,
-  user,
   subscriptions,
   setSubscriptions,
-  onResetSeedData,
   logout,
   onNavigate,
 }: DashboardProps) {
@@ -46,10 +42,10 @@ export function Dashboard({
   const [category, setCategory] = useState("All categories")
   const [addOpen, setAddOpen] = useState(false)
   const [editing, setEditing] = useState<Subscription | null>(null)
-  const [selectedForCancel, setSelectedForCancel] = useState<Subscription | null>(null)
+  const [selectedForCancelId, setSelectedForCancelId] = useState<string | null>(null)
+  const selectedForCancel = subscriptions.find((sub) => sub.id === selectedForCancelId)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [notice, setNotice] = useState("")
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const [renewalsOpen, setRenewalsOpen] = useState(false)
   const [aiInsight, setAiInsight] = useState<AiAnalysisResult | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
@@ -57,16 +53,46 @@ export function Dashboard({
 
   // Sync with live FastAPI backend on initial mount
   useEffect(() => {
+    let active = true
     async function syncBackendData() {
       try {
         const liveSubs = await getSubscriptionsApi()
-        if (liveSubs.length > 0) setSubscriptions(liveSubs)
+        if (!active || liveSubs.length === 0) return
+        setSubscriptions((current) => {
+          const sampleIds = new Set(seedSubscriptions.map((sub) => sub.id))
+          const liveIds = new Set(liveSubs.map((sub) => sub.id))
+          const liveTones = new Set(liveSubs.map((sub) => sub.tone))
+          const localRecords = new Map(current.map((sub) => [sub.id, sub]))
+          const sampleOutcomes = new Map(current
+            .filter((sub) => sampleIds.has(sub.id) && sub.demoCancellation)
+            .map((sub) => [sub.tone, sub]))
+
+          return [
+            ...liveSubs.map((sub) => {
+              const local = localRecords.get(sub.id) ?? sampleOutcomes.get(sub.tone)
+              if (!local?.demoCancellation) return sub
+              return {
+                ...sub,
+                status: local.status,
+                demoCancellation: local.demoCancellation,
+                latestCancellationTaskId: null,
+                providerRequestId: null,
+                cancellationEffectiveDate: local.cancellationEffectiveDate,
+                projectedAnnualSavings: local.projectedAnnualSavings,
+              }
+            }),
+            ...current.filter((sub) => !liveIds.has(sub.id) && (
+              !sampleIds.has(sub.id) || (sub.demoCancellation && !liveTones.has(sub.tone))
+            )),
+          ]
+        })
       } catch (e) {
         console.warn("Backend sync fallback to local store:", e)
       }
     }
     syncBackendData()
-  }, [])
+    return () => { active = false }
+  }, [setSubscriptions])
 
   // Computed metrics
   const active = subscriptions.filter((s) => s.status === "Active")
@@ -102,11 +128,25 @@ export function Dashboard({
     )
   }
 
-  const handleCancellationQueued = useCallback((id: string, taskId: string) => {
-    setSubscriptions((current) => current.map((sub) => sub.id === id
-      ? { ...sub, status: "Pending Cancellation", latestCancellationTaskId: taskId }
-      : sub))
-  }, [setSubscriptions])
+  function handleDemoCancellation(id: string) {
+    const today = new Date().toISOString().slice(0, 10)
+    setSubscriptions((current) => current.map((sub) => {
+      if (sub.id !== id || sub.status !== "Active") return sub
+      const provider = sub.provider ?? sub.tone
+      const demoCancellation = provider === "adobe" ? "pending"
+        : provider === "spotify" || provider === "netflix" ? "scheduled" : "confirmed"
+      return {
+        ...sub,
+        demoCancellation,
+        status: demoCancellation === "confirmed" ? "Cancelled" : "Pending Cancellation",
+        latestCancellationTaskId: null,
+        providerRequestId: null,
+        cancellationEffectiveDate: demoCancellation === "confirmed" ? today
+          : demoCancellation === "scheduled" ? (sub.renewal > today ? sub.renewal : today) : null,
+        projectedAnnualSavings: demoCancellation === "confirmed" ? annualSavings(sub) : null,
+      }
+    }))
+  }
 
   const handleCancellationOutcome = useCallback((
     id: string,
@@ -131,7 +171,15 @@ export function Dashboard({
   function handleRestoreSubscription(sub: Subscription) {
     setSubscriptions(
       subscriptions.map((item) =>
-        item.id === sub.id ? { ...item, status: "Active" } : item,
+        item.id === sub.id ? {
+          ...item,
+          status: "Active",
+          demoCancellation: "restored",
+          latestCancellationTaskId: null,
+          providerRequestId: null,
+          cancellationEffectiveDate: null,
+          projectedAnnualSavings: null,
+        } : item,
       ),
     )
     setNotice(`Restored ${sub.name} to active monitoring.`)
@@ -141,7 +189,7 @@ export function Dashboard({
     setAnalyzing(true)
     setAnalyzingSubId(sub.id)
     const toastId = toast.loading("Analyzing with AI...", {
-      description: `Evaluating ${sub.name} (${sub.category}) for recurring vampire traits...`,
+      description: `Evaluating ${sub.name} (${sub.category}) for recurring cost...`,
     })
 
     try {
@@ -168,28 +216,20 @@ export function Dashboard({
   return (
     <div className="dashboard">
       <Sidebar
-        name={name}
-        user={user}
         section={section}
         setSection={setSection}
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         activeCount={active.length}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onOpenHelp={() =>
-          setNotice("Choose a supported demo subscription and click Auto-Cancel to review the request.")
-        }
-        logout={logout}
         onNavigate={onNavigate}
       />
 
       <div className="dashboard-main">
         <DashboardHeader
-          name={name}
-          user={user}
           section={section}
           onToggleSidebar={() => setSidebarOpen(true)}
           onOpenRenewals={() => setRenewalsOpen(true)}
+          onLogout={logout}
           onNavigate={onNavigate}
         />
 
@@ -197,7 +237,7 @@ export function Dashboard({
         <main className="dashboard-content">
           <div className="dashboard-title">
             <div>
-              <span className="eyebrow">AUTONOMOUS AGENT ACTIVE</span>
+              <span className="eyebrow">DEMO WORKSPACE</span>
               <h1>
                 {section === "Overview"
                   ? `Welcome back, ${name.split(" ")[0]}.`
@@ -235,7 +275,7 @@ export function Dashboard({
               />
               <InsightBanner
                 active={active}
-                onOpenCancel={(sub) => setSelectedForCancel(sub)}
+                onOpenCancel={(sub) => setSelectedForCancelId(sub.id)}
                 onAnalyze={handleAnalyze}
                 analyzing={analyzing}
                 insight={aiInsight}
@@ -252,7 +292,7 @@ export function Dashboard({
                   setEditing(sub)
                   setAddOpen(true)
                 }}
-                onOpenCancel={(sub) => setSelectedForCancel(sub)}
+                onOpenCancel={(sub) => setSelectedForCancelId(sub.id)}
                 onRestore={handleRestoreSubscription}
                 onAnalyze={handleAnalyze}
                 analyzingSubId={analyzingSubId}
@@ -279,7 +319,7 @@ export function Dashboard({
                 setEditing(sub)
                 setAddOpen(true)
               }}
-              onOpenCancel={(sub) => setSelectedForCancel(sub)}
+              onOpenCancel={(sub) => setSelectedForCancelId(sub.id)}
               onRestore={handleRestoreSubscription}
               onAnalyze={handleAnalyze}
               analyzingSubId={analyzingSubId}
@@ -305,15 +345,15 @@ export function Dashboard({
         onSave={handleSaveSubscription}
       />
 
-      {/* Autonomous Agent Cancellation Dialog */}
+      {/* Demo cancellation dialog */}
       {selectedForCancel && <AgentExecutionModal
         key={selectedForCancel.id}
         selected={selectedForCancel}
-        onClose={() => setSelectedForCancel(null)}
-        onQueued={handleCancellationQueued}
+        onClose={() => setSelectedForCancelId(null)}
+        onSimulate={handleDemoCancellation}
         onOutcome={handleCancellationOutcome}
         onGoToHistory={() => {
-          setSelectedForCancel(null)
+          setSelectedForCancelId(null)
           setSection("Cancellation history")
         }}
       />}
@@ -323,17 +363,6 @@ export function Dashboard({
         open={renewalsOpen}
         onOpenChange={setRenewalsOpen}
         renewals={sortedRenewals}
-      />
-
-      {/* Workspace Settings Dialog */}
-      <SettingsDialog
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        onResetData={() => {
-          onResetSeedData()
-          setSettingsOpen(false)
-          setNotice("Workspace reset to original seed data.")
-        }}
       />
 
       {/* Notification Toast */}
